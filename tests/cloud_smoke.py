@@ -121,7 +121,7 @@ def run():
 
             assert fetch("/health")["status"] == "ok"
             page = fetch("/")
-            assert page == fetch("/admin") == fetch("/rides") == fetch("/register")
+            assert page == fetch("/jobs") == fetch("/admin") == fetch("/rides") == fetch("/register")
             assert fetch("/campus.svg")
             bundle = fetch(re.search(rb'src="(/assets/[^"]+.js)"', page)[1].decode())
             assert b"127.0.0.1:8000" not in bundle

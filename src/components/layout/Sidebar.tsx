@@ -2,7 +2,8 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Home,
-  Briefcase,
+  BriefcaseBusiness,
+  PencilLine,
   Utensils,
   Car,
   User,
@@ -31,9 +32,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { student } = useAuth();
   const navItems = [
     { name: 'Home', path: '/', icon: Home },
-    { name: 'Services', path: '/services', icon: Briefcase },
+    { name: 'Services', path: '/services', icon: PencilLine },
     { name: 'Tiffin Marketplace', path: '/tiffins', icon: Utensils },
     { name: 'Rides', path: '/rides', icon: Car },
+    { name: 'Part-time jobs', path: '/jobs', icon: BriefcaseBusiness },
     ...(student?.is_admin ? [{ name: 'Admin', path: '/admin', icon: ShieldCheck }] : []),
     { name: 'My Profile', path: '/profile', icon: User },
     { name: 'Settings', path: '/settings', icon: Settings },

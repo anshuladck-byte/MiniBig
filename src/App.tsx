@@ -7,6 +7,7 @@ import { AppLayout } from './components/layout/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { TiffinsPage } from './pages/TiffinsPage';
+import { PartTimeJobsPage } from './pages/PartTimeJobsPage';
 import { RidesPage } from './pages/RidesPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -54,6 +55,7 @@ export function App() {
           <Route path="services" element={<ServicesPage key={student?.usn} />} />
           <Route path="tiffins" element={<TiffinsPage key={student?.usn} />} />
           <Route path="rides" element={<RidesPage key={student?.usn} />} />
+          <Route path="jobs" element={<PartTimeJobsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>

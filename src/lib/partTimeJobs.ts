@@ -1,0 +1,40 @@
+import { BookOpen, Coffee, Store } from 'lucide-react';
+
+export const sampleJobs = [
+  {
+    role: 'Waiter',
+    employer: 'Courtyard Café',
+    location: 'Near the main gate',
+    rate: 50,
+    days: ['Mon', 'Wed', 'Fri'],
+    start: 17,
+    hours: 3,
+    duties: 'Take orders, serve snacks and drinks, and reset tables during the evening rush.',
+    icon: Coffee,
+    color: 'bg-[#FFEBD3] text-[#925020]',
+  },
+  {
+    role: 'Cashier',
+    employer: 'Corner Mart',
+    location: 'Hostel Road',
+    rate: 40,
+    days: ['Sat', 'Sun'],
+    start: 10,
+    hours: 4,
+    duties: 'Scan purchases, handle cash and UPI payments, and check the till at the end of your shift.',
+    icon: Store,
+    color: 'bg-[#E2EDE4] text-[#235037]',
+  },
+  {
+    role: 'Bookshop assistant',
+    employer: 'Paper Trail Books',
+    location: 'Opposite the library',
+    rate: 45,
+    days: ['Tue', 'Thu'],
+    start: 16,
+    hours: 3,
+    duties: 'Help students find textbooks, organise the shelves and pack orders for collection.',
+    icon: BookOpen,
+    color: 'bg-[#E4ECF8] text-[#345176]',
+  },
+];

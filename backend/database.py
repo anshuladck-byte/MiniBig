@@ -1,13 +1,15 @@
 
+import os
 import sqlite3
 from pathlib import Path
 
-DATABASE_PATH = Path(__file__).parent / "campus.db"
+DATABASE_PATH = Path(os.getenv("CAMPUS_DATA_DIR", Path(__file__).parent)) / "campus.db"
 
 
 def get_connection():
     connection = sqlite3.connect(DATABASE_PATH)
     connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
 
@@ -49,5 +51,79 @@ def initialize_database():
         ON registration_email_sends (sent_at)
     """)
 
+    connection.executescript("""
+        CREATE TABLE IF NOT EXISTS rides (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            driver INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            origin TEXT NOT NULL, destination TEXT NOT NULL, departure INTEGER NOT NULL,
+            vehicle TEXT NOT NULL CHECK(vehicle IN ('Bike','Scooter','Car')),
+            capacity INTEGER NOT NULL CHECK(capacity BETWEEN 1 AND 7 AND (vehicle='Car' OR capacity=1)),
+            price_paise INTEGER NOT NULL CHECK(price_paise >= 0),
+            phone TEXT NOT NULL, notes TEXT NOT NULL, cancelled INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS rides_departure ON rides(departure);
+        CREATE TABLE IF NOT EXISTS ride_bookings (
+            ride_id INTEGER NOT NULL REFERENCES rides(id) ON DELETE CASCADE,
+            passenger INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            seats INTEGER NOT NULL CHECK(seats BETWEEN 1 AND 7),
+            phone TEXT NOT NULL, PRIMARY KEY(ride_id, passenger)
+        );
+        CREATE TABLE IF NOT EXISTS writing_jobs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            owner INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            partner INTEGER REFERENCES students(id) ON DELETE CASCADE,
+            kind TEXT NOT NULL, subject TEXT NOT NULL, category TEXT NOT NULL,
+            details TEXT NOT NULL, pages INTEGER NOT NULL, rate INTEGER NOT NULL,
+            drawings INTEGER NOT NULL, terms TEXT NOT NULL, hours INTEGER NOT NULL,
+            deadline INTEGER NOT NULL, owner_phone TEXT NOT NULL, upi TEXT,
+            revision INTEGER NOT NULL DEFAULT 1,
+            state TEXT NOT NULL DEFAULT 'open', partner_phone TEXT,
+            booked_pages INTEGER, booked_drawings INTEGER, brief TEXT
+        );
+        CREATE TABLE IF NOT EXISTS tiffin_listings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            seller_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            menu TEXT NOT NULL,
+            pickup TEXT NOT NULL,
+            seller_phone TEXT NOT NULL,
+            base_price_paise INTEGER NOT NULL CHECK (base_price_paise > 0),
+            commission_paise INTEGER NOT NULL CHECK (commission_paise >= 0),
+            photo BLOB NOT NULL,
+            active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
+        );
+        CREATE TABLE IF NOT EXISTS tiffin_interests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            listing_id INTEGER NOT NULL REFERENCES tiffin_listings(id) ON DELETE CASCADE,
+            buyer_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            buyer_phone TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
+            UNIQUE (listing_id, buyer_id)
+        );
+        CREATE INDEX IF NOT EXISTS tiffin_listings_seller ON tiffin_listings(seller_id);
+        CREATE INDEX IF NOT EXISTS tiffin_interests_buyer ON tiffin_interests(buyer_id);
+        CREATE TABLE IF NOT EXISTS tiffin_orders (
+            interest_id INTEGER PRIMARY KEY REFERENCES tiffin_interests(id) ON DELETE CASCADE,
+            receipt TEXT NOT NULL UNIQUE,
+            account TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            seller_amount INTEGER NOT NULL,
+            order_id TEXT UNIQUE,
+            payment_id TEXT UNIQUE
+        );
+    """)
+
+    if "seller_upi_id" not in {row["name"] for row in connection.execute("PRAGMA table_info(tiffin_listings)")}:
+        connection.execute("ALTER TABLE tiffin_listings ADD COLUMN seller_upi_id TEXT")
+    if "reported_at" not in {row["name"] for row in connection.execute("PRAGMA table_info(tiffin_orders)")}:
+        connection.execute("ALTER TABLE tiffin_orders ADD COLUMN reported_at TEXT")
+
+    # Older confirmed orders may still have a visible listing.
+    connection.execute("""
+        UPDATE tiffin_listings SET active = 0 WHERE active = 1 AND id IN (
+            SELECT i.listing_id FROM tiffin_interests i JOIN tiffin_orders o
+            ON o.interest_id = i.id WHERE o.payment_id IS NOT NULL
+        )
+    """)
     connection.commit()
     connection.close()

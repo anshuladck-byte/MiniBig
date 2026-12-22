@@ -1,187 +1,54 @@
-import React, { useState } from 'react';
-import { Modal } from '../common/Modal';
-import { CampusRide } from '../../types';
+import { FormEvent, useState } from 'react';
+import { Offer, RideDialog, rideInput } from '../../lib/rides';
 import { Button } from '../common/Button';
-import { useAuth } from '../../context/AuthContext';
-import { Plus, ShieldAlert } from 'lucide-react';
+import { Modal } from '../common/Modal';
 
-interface CreateRideModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onAddRide: (newRide: CampusRide) => void;
+export function CreateRideModal({ close, busy, error, save }: RideDialog & { save: (data: Offer) => void }) {
+  const [vehicle, setVehicle] = useState<Offer['vehicle']>('Bike');
+  const car = vehicle === 'Car';
+  const now = new Date();
+  const localMin = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const value = (field: string) => String(form.get(field) ?? '').trim();
+    save({
+      origin: value('origin'), destination: value('destination'), vehicle,
+      capacity: car ? Number(value('capacity')) : 1,
+      departure: Math.floor(new Date(value('departure')).getTime() / 1000),
+      price_paise: Math.round(Number(value('price')) * 100),
+      phone: value('phone'), notes: value('notes'),
+    });
+  }
+
+  return <Modal isOpen onClose={close} title="Offer a ride" subtitle="Use public landmarks for pickup and drop-off." maxWidth="xl">
+    <form onSubmit={submit} className="grid gap-4 text-sm font-semibold sm:grid-cols-2">
+      <label>From<input name="origin" className={rideInput} required maxLength={100} placeholder="Pickup landmark" /></label>
+      <label>To<input name="destination" className={rideInput} required maxLength={100} placeholder="Drop-off landmark" /></label>
+      <label>Vehicle
+        <select value={vehicle} onChange={e => setVehicle(e.target.value as Offer['vehicle'])} className={rideInput}>
+          <option>Bike</option><option value="Scooter">Scooter / Scooty</option><option>Car</option>
+        </select>
+      </label>
+      <label>Passenger seats
+        {car ? <input type="number" name="capacity" className={rideInput} min={1} max={7} defaultValue={3} required />
+          : <input className={rideInput + ' bg-stone-100'} value="1" readOnly />}
+      </label>
+      <label className="min-w-0">Departure (local time)<input type="datetime-local" name="departure" min={localMin} className={rideInput} required /></label>
+      <label>Price per seat (₹)<input name="price" className={rideInput} type="number" min={0} step="0.01" max={100000} required placeholder="0 for a free ride" /></label>
+      <label className="sm:col-span-2">Your phone number
+        <input name="phone" type="tel" autoComplete="tel" pattern="[+]?[0-9]{10,15}" className={rideInput} required />
+        <span className="text-xs font-normal">Shared only with confirmed passengers.</span>
+      </label>
+      <label className="sm:col-span-2">Ride notes (optional)
+        <textarea name="notes" className={rideInput} rows={2} maxLength={300} placeholder="Meeting point or luggage space. Leave out private details." />
+      </label>
+      {error && <p role="alert" className="sm:col-span-2 text-red-800">{error}</p>}
+      <div className="flex justify-end gap-2 sm:col-span-2">
+        <Button type="button" variant="secondary" onClick={close} disabled={busy}>Cancel</Button>
+        <Button type="submit" disabled={busy}>Post ride</Button>
+      </div>
+    </form>
+  </Modal>;
 }
-
-export const CreateRideModal: React.FC<CreateRideModalProps> = ({
-  isOpen,
-  onClose,
-  onAddRide,
-}) => {
-  const { student } = useAuth();
-  const [originArea, setOriginArea] = useState('');
-  const [destinationArea, setDestinationArea] = useState('');
-  const [departureTime, setDepartureTime] = useState('');
-  const [departureDate, setDepartureDate] = useState('');
-  const [seatsTotal, setSeatsTotal] = useState(3);
-  const [costSharingEstimate, setCostSharingEstimate] = useState('');
-  const [vehicleType, setVehicleType] = useState('Car (Sedan)');
-  const [notes, setNotes] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!student) return;
-    const newRide: CampusRide = {
-      id: `ride-${Date.now()}`,
-      driver: {
-        id: student.usn,
-        name: student.full_name,
-        department: student.branch || '',
-        semester: student.semester?.toString() || '',
-        rating: null,
-        ridesGiven: 0,
-      },
-      originArea,
-      destinationArea,
-      departureTime,
-      departureDate,
-      seatsTotal,
-      seatsAvailable: seatsTotal,
-      costSharingEstimate: costSharingEstimate.startsWith('₹') ? costSharingEstimate : `₹${costSharingEstimate}`,
-      vehicleType,
-      notes,
-    };
-
-    onAddRide(newRide);
-    onClose();
-  };
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Offer a Shared Campus Commute"
-      subtitle="Help peers commute sustainably while splitting fuel costs"
-      maxWidth="md"
-    >
-      <form onSubmit={handleSubmit} className="space-y-3.5 text-xs text-[#101311]">
-        <div>
-          <label className="block font-bold mb-1">Pickup Area / Landmark (Public)</label>
-          <input
-            type="text"
-            required
-            placeholder="e.g., Metro Green Line Station, Indiranagar BDA Complex"
-            value={originArea}
-            onChange={(e) => setOriginArea(e.target.value)}
-            className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-          />
-        </div>
-
-        <div>
-          <label className="block font-bold mb-1">Destination Area</label>
-          <input
-            type="text"
-            required
-            value={destinationArea}
-            onChange={(e) => setDestinationArea(e.target.value)}
-            className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block font-bold mb-1">Departure Time</label>
-            <input
-              type="text"
-              required
-              placeholder="e.g., 8:30 AM"
-              value={departureTime}
-              onChange={(e) => setDepartureTime(e.target.value)}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-            />
-          </div>
-          <div>
-            <label className="block font-bold mb-1">Date / Frequency</label>
-            <input
-              type="text"
-              required
-              placeholder="e.g., Weekdays recurring"
-              value={departureDate}
-              onChange={(e) => setDepartureDate(e.target.value)}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className="block font-bold mb-1">Available Seats</label>
-            <select
-              value={seatsTotal}
-              onChange={(e) => setSeatsTotal(Number(e.target.value))}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-            >
-              <option value={1}>1 seat</option>
-              <option value={2}>2 seats</option>
-              <option value={3}>3 seats</option>
-              <option value={4}>4 seats</option>
-            </select>
-          </div>
-          <div>
-            <label className="block font-bold mb-1">Fuel Share Est.</label>
-            <input
-              type="text"
-              placeholder="₹40 / person"
-              value={costSharingEstimate}
-              onChange={(e) => setCostSharingEstimate(e.target.value)}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-            />
-          </div>
-          <div>
-            <label className="block font-bold mb-1">Vehicle</label>
-            <select
-              value={vehicleType}
-              onChange={(e) => setVehicleType(e.target.value)}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-            >
-              <option value="Car (Sedan)">Car (Sedan)</option>
-              <option value="Car (Hatchback)">Car (Hatchback)</option>
-              <option value="Compact SUV">Compact SUV</option>
-              <option value="EV Scooter Pool">EV Scooter Pool</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label className="block font-bold mb-1">Pickup Instructions</label>
-          <input
-            type="text"
-            placeholder="e.g., Leaving sharp at 8:30 AM from Exit Gate 2"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
-          />
-        </div>
-
-        <div className="p-3 bg-[#FAF8F2] rounded-xl border border-[#EDE4D4] flex items-start gap-2 text-[#524430]">
-          <ShieldAlert className="w-4 h-4 text-[#524430] shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            Privacy policy reminder: Never specify personal residential addresses. Use public transport hubs and campus gates.
-          </p>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-2 border-t border-[#EDE4D4]">
-          <Button variant="ghost" size="sm" type="button" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            type="submit"
-            icon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Post Ride Offer
-          </Button>
-        </div>
-      </form>
-    </Modal>
-  );
-};

@@ -1,51 +1,17 @@
-
-import React from 'react';
-import { ArrowRight, BookOpen, Compass } from 'lucide-react';
-import { Button } from '../common/Button';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { usePreferences } from '../../lib/preferences';
 
-export const WelcomeBanner: React.FC = () => {
-  const navigate = useNavigate();
-  const { student, loading } = useAuth();
-
-  return (
-    <div className="bg-white rounded-2xl border border-[#EDE4D4] p-5 sm:p-6 shadow-subtle relative overflow-hidden">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#101311] tracking-tight">
-            {loading ? 'Loading...' : `Welcome, ${student?.full_name?.split(' ')[0] || 'Student'}`}
-          </h1>
-
-          <p className="text-xs font-semibold text-[#172B3A]/60 mt-1">
-            {student?.usn || ''}
-          </p>
-
-          <p className="text-xs sm:text-sm text-[#172B3A]/75 mt-2 leading-relaxed">
-            Welcome to your peer campus hub. Connect with multidisciplinary engineering peers, discover technical workshops, or coordinate daily carpools.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            variant="primary"
-            size="md"
-            icon={<Compass className="w-4 h-4" />}
-            onClick={() => navigate('/feed')}
-          >
-            Explore campus
-          </Button>
-          <Button
-            variant="secondary"
-            size="md"
-            icon={<BookOpen className="w-4 h-4 text-[#172B3A]" />}
-            iconRight={<ArrowRight className="w-3.5 h-3.5 text-[#172B3A]/60" />}
-            onClick={() => navigate('/resources')}
-          >
-            Browse opportunities
-          </Button>
-        </div>
-      </div>
+export function WelcomeBanner() {
+  const { student } = useAuth();
+  const { prefs } = usePreferences();
+  const name = student?.full_name.trim().split(/\s+/)[0];
+  const date = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  return <header className="relative flex min-h-48 items-center overflow-hidden rounded-3xl bg-campus-navy p-6 text-white sm:min-h-56 sm:p-9">
+    <img src="/campus.svg" alt="" className="absolute bottom-0 right-0 w-44 sm:w-[51%] sm:max-w-[510px]" />
+    <div className="relative w-full pb-12 sm:w-1/2 sm:pb-0">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#ffdc97]">{date}</p>
+      <h1 className="mt-3 break-words text-3xl font-extrabold tracking-tight xl:text-4xl">Welcome, {name}</h1>
+      {!prefs.hideUsn && <p className="mt-3 text-sm font-medium tracking-wide text-campus-mist">{student?.usn}</p>}
     </div>
-  );
-};
+  </header>;
+}

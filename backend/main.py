@@ -7,7 +7,6 @@ from contextlib import closing
 from time import time
 
 from fastapi import FastAPI, HTTPException, Depends, Request
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import get_connection, initialize_database
@@ -20,12 +19,19 @@ from auth import (
     hash_password,
     verify_password,
     create_access_token,
-    verify_access_token
+    require_student_id,
 )
+from tiffins import router as tiffin_router
+from payments import router as payment_router
+from writing import router as writing_router
+from rides import router as rides_router
 
 
 app = FastAPI(title="Campus Ecosystem API")
-security = HTTPBearer()
+app.include_router(tiffin_router)
+app.include_router(payment_router)
+app.include_router(writing_router)
+app.include_router(rides_router)
 logger = logging.getLogger(__name__)
 
 # Allow the React frontend to communicate with this backend
@@ -211,19 +217,7 @@ def login_student(credentials: StudentLogin):
 
 # GET LOGGED-IN STUDENT DETAILS
 @app.get("/me")
-def get_current_student(
-    credentials: HTTPAuthorizationCredentials = Depends(security)
-):
-    token = credentials.credentials
-
-    student_id = verify_access_token(token)
-
-    if not student_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid or expired token"
-        )
-
+def get_current_student(student_id: int = Depends(require_student_id)):
     connection = get_connection()
 
     try:

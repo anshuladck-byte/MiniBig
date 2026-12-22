@@ -2,19 +2,17 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Home,
-  Compass,
-  Users,
   Briefcase,
+  Utensils,
   Car,
-  BookOpen,
   User,
   Settings,
   ChevronLeft,
   ChevronRight,
   GraduationCap,
-  Sparkles,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { usePreferences } from '../../lib/preferences';
 import { useAuth } from '../../context/AuthContext';
 
 interface SidebarProps {
@@ -28,14 +26,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   onCloseMobile,
 }) => {
+  const { prefs } = usePreferences();
   const { student } = useAuth();
   const navItems = [
     { name: 'Home', path: '/', icon: Home },
-    { name: 'Campus Feed', path: '/feed', icon: Compass, badge: 'New' },
-    { name: 'Discover Students', path: '/students', icon: Users },
     { name: 'Services', path: '/services', icon: Briefcase },
-    { name: 'Rides', path: '/rides', icon: Car, badge: 'Eco' },
-    { name: 'Resources', path: '/resources', icon: BookOpen },
+    { name: 'Tiffin Marketplace', path: '/tiffins', icon: Utensils },
+    { name: 'Rides', path: '/rides', icon: Car },
     { name: 'My Profile', path: '/profile', icon: User },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
@@ -43,13 +40,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={cn(
-        'h-screen sticky top-0 flex flex-col bg-[#172B3A] text-white transition-all duration-300 z-30 select-none border-r border-[#213D52]',
+        'h-dvh sticky top-0 flex flex-col bg-[#172B3A] text-white transition-all duration-300 z-30 select-none border-r border-[#213D52]',
         collapsed ? 'w-20' : 'w-64'
       )}
     >
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-5 border-b border-[#213D52]">
-        <div className="flex items-center gap-3 overflow-hidden">
+        <div className={collapsed ? 'hidden' : 'flex items-center gap-3 overflow-hidden'}>
           <div className="w-9 h-9 rounded-lg bg-[#347653] flex items-center justify-center shrink-0 shadow-sm text-white">
             <GraduationCap className="w-5 h-5 text-white" />
           </div>
@@ -81,6 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           const Icon = item.icon;
           return (
             <NavLink
+              aria-label={item.name}
               key={item.path}
               to={item.path}
               onClick={onCloseMobile}
@@ -104,19 +102,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {!collapsed && (
                     <span className="truncate flex-1 tracking-tight">{item.name}</span>
                   )}
-                  {!collapsed && item.badge && (
-                    <span
-                      className={cn(
-                        'text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0',
-                        item.badge === 'New'
-                          ? 'bg-[#DDE9D9] text-[#2C4F3B]'
-                          : 'bg-[#EDE4D4] text-[#524430]'
-                      )}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-
                   {/* Tooltip on hover when collapsed */}
                   {collapsed && (
                     <div className="fixed left-20 ml-2 px-2.5 py-1 bg-[#101311] text-white text-xs font-medium rounded shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
@@ -129,19 +114,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           );
         })}
       </nav>
-
-      {/* College Ecosystem Notice Pill (when expanded) */}
-      {!collapsed && (
-        <div className="mx-3 mb-3 p-3 rounded-xl bg-[#213D52]/50 border border-[#2C4A61] text-xs">
-          <div className="flex items-center gap-1.5 text-[#DDE9D9] font-medium mb-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#347653]" />
-            <span>Campus Beta</span>
-          </div>
-          <p className="text-[11px] text-[#E2E9E8]/70 leading-relaxed">
-            Independent student platform. Open for peer collaboration.
-          </p>
-        </div>
-      )}
 
       {/* User Mini Profile Section at Bottom */}
       <div className="p-3 border-t border-[#213D52] bg-[#12222E]/60">
@@ -159,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {student?.full_name || 'Student'}
               </p>
               <p className="text-xs text-[#E2E9E8]/70 truncate mt-1">
-                {student?.usn}
+                {prefs.hideUsn ? 'My profile' : student?.usn}
               </p>
             </div>
           )}

@@ -41,6 +41,18 @@ If Python 3.14 is available as `python` and the `py` launcher is missing, use `p
 
 Use the GitHub repository as the shared copy of the code. Pull the latest `master` before starting a task, create a branch for that task, and push your commits to that branch. Open a pull request so your teammate can review the changes before merging them into `master`. Each developer runs MiniBig with a separate local database and email credentials. Use fictional student data in any shared example files.
 
+## Writing services
+
+Open Services to offer journal or assignment writing or request a writer. Offers set a page limit and hours from acceptance. Requests set exact pages and a deadline. Each post takes one reply at a time. Declining or withdrawing a reply reopens the post. Acceptance shares contact details for arranging materials and delivery.
+
+The requester pays the writer directly by UPI. A 2% commission is added once and remitted manually by the writer. The split plan puts any odd paise in the final payment. Both parties must mark the work complete, in either order, before any final payment becomes due. The writer confirms each reported transfer manually.
+
+## Tiffin payments
+
+Sellers supply a UPI ID without a phone number. Existing listings can add one under My listings. Approved buyers scan a locally generated QR or open their UPI app and pay the seller directly. The buyer reports payment under Contact requests. The seller checks the amount and order reference in their bank history before confirming receipt. Refresh Contact requests to see updates.
+
+Only seller confirmation unlocks both phone numbers. MiniBig cannot verify transfers or UPI ownership. The seller receives the full amount and owes the 5% fee manually. For a ₹100 base price the buyer sends ₹105, including ₹5 commission.
+
 ## Registration email
 
 Registration requires a six-digit code sent to the student's email address. The code is valid for 10 minutes, and students can request a new code after one minute.
@@ -62,6 +74,8 @@ To configure a sender through environment variables, set these values before run
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | The provider's SMTP credentials. Omit both for a relay that accepts your connection without credentials. |
 
 Keep these settings in backend environment variables or your host's secret manager. Restart the backend after changing them.
+
+Set `SECRET_KEY` to a separate, stable random secret when deploying. If it is omitted, the API uses a new signing key at each start and students need to sign in again after a restart.
 
 ---
 
@@ -128,6 +142,6 @@ MiniBig/
 ## 🛡️ Academic Integrity & Source Transparency
 
 - **Independent Platform**: Does not imply official college administration integration or institutional authorization.
-- **Academic Integrity**: Student service marketplace emphasizes conceptual coaching, design review, and skill assistance. Strictly bars homework completion or assignment outsourcing.
+- **Academic Integrity**: Students should follow course rules for writing assistance, tutoring and review.
 - **Privacy First**: Shared rides match general landmarks (metro stations, bus gates) rather than revealing personal residential addresses or streaming live device GPS coordinates.
-- **Local State**: All additions, RSVPs, profile edits, and bookings execute via React state in Phase 1 with zero fake auth or fake payment pretenses.
+- **Local State**: Writing jobs and tiffins persist in SQLite. General services use local React state.

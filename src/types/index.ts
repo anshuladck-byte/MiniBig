@@ -104,24 +104,21 @@ export interface CampusService {
 }
 
 export interface CampusRide {
-  id: string;
-  driver: {
-    id: string;
-    name: string;
-    department: string;
-    semester: string;
-    rating: number | null;
-    ridesGiven: number;
-  };
-  originArea: string; // General area, never precise live coordinates
-  destinationArea: string;
-  departureTime: string;
-  departureDate: string;
-  seatsTotal: number;
-  seatsAvailable: number;
-  costSharingEstimate: string;
-  vehicleType: string; // e.g. 'Car (Sedan)', 'EV Scooter Carpool'
-  notes?: string;
+  id: number;
+  mine: 0 | 1;
+  driver_name: string;
+  driver_phone: string | null;
+  origin: string;
+  destination: string;
+  departure: number;
+  vehicle: 'Bike' | 'Scooter' | 'Car';
+  capacity: number;
+  price_paise: number;
+  notes: string;
+  cancelled: 0 | 1;
+  available: number;
+  booked: number;
+  passengers: { full_name: string; seats: number; phone: string }[];
 }
 
 export type ResourceCategory = 

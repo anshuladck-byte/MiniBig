@@ -7,8 +7,6 @@ import { Modal } from '../components/common/Modal';
 import {
   GraduationCap,
   Sparkles,
-  FolderGit2,
-  Briefcase,
   Edit3,
   CheckCircle2,
   Plus,
@@ -17,15 +15,25 @@ import {
 
 export const ProfilePage: React.FC = () => {
   const { student, loading } = useAuth();
-  const [profile, setProfile] = useState({
+  const storageKey = 'campus.profile.' + student?.usn;
+  const emptyProfile = {
     name: '', headline: '', bio: '', department: '', semester: '', lookingFor: '',
     skills: [] as string[],
+  };
+  const [profile, setProfile] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (saved && Object.keys(emptyProfile).every(key => key === 'skills'
+        ? Array.isArray(saved.skills) && saved.skills.every((skill: unknown) => typeof skill === 'string')
+        : typeof saved[key] === 'string')) return saved as typeof emptyProfile;
+    } catch { /* Storage may be blocked in private browsing. */ }
+    return emptyProfile;
   });
   const displayName = profile.name || student?.full_name || 'Student';
   const department = profile.department || student?.branch || '';
   const semester = profile.semester || student?.semester?.toString() || '';
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [saveSuccessNotice, setSaveSuccessNotice] = useState(false);
+  const [saveSuccessNotice, setSaveSuccessNotice] = useState('');
 
   // Edit form local state
   const [editName, setEditName] = useState(profile.name);
@@ -61,7 +69,7 @@ export const ProfilePage: React.FC = () => {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    setProfile({
+    const updated = {
       ...profile,
       name: editName,
       headline: editHeadline,
@@ -70,10 +78,16 @@ export const ProfilePage: React.FC = () => {
       semester: editSemester,
       skills: editSkills,
       lookingFor: editLookingFor,
-    });
+    };
+    setProfile(updated);
     setEditModalOpen(false);
-    setSaveSuccessNotice(true);
-    setTimeout(() => setSaveSuccessNotice(false), 3000);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      setSaveSuccessNotice('Profile saved on this browser.');
+    } catch {
+      setSaveSuccessNotice('Storage unavailable. Changes will last until you leave this page.');
+    }
+    setTimeout(() => setSaveSuccessNotice(''), 4000);
   };
 
   return (
@@ -81,14 +95,14 @@ export const ProfilePage: React.FC = () => {
       {saveSuccessNotice && (
         <div className="p-3 bg-[#EAF3ED] border border-[#C6E2D0] rounded-xl text-xs text-[#235037] flex items-center gap-2 animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-[#347653] shrink-0" />
-          <span>Profile updated for this visit.</span>
+          <span>{saveSuccessNotice}</span>
         </div>
       )}
 
       {/* Main Profile Header Card */}
       <div className="bg-white rounded-2xl border border-[#EDE4D4] overflow-hidden shadow-subtle">
         {/* Deep Navy Decorative Banner */}
-        <div className="h-32 bg-[#172B3A]" />
+        <div className="h-32 bg-campus-navy bg-[url('/campus.svg')] bg-[length:auto_100%] bg-right-bottom bg-no-repeat"  />
 
         {/* Profile Details Container */}
         <div className="p-6 pt-0 relative">
@@ -158,7 +172,7 @@ export const ProfilePage: React.FC = () => {
       { label: 'Branch', value: student?.branch },
       { label: 'Semester', value: student?.semester },
       { label: 'Section', value: student?.section },
-    ].map((item) => (
+    ].filter(item => item.value).map((item) => (
       <div
         key={item.label}
         className="p-3 rounded-xl bg-[#FAF8F2] border border-[#EDE4D4]"
@@ -166,7 +180,7 @@ export const ProfilePage: React.FC = () => {
         <p className="text-[10px] font-semibold uppercase tracking-wider text-[#172B3A]/55">
           {item.label}
         </p>
-        <p className="text-sm font-bold text-[#101311] mt-1">
+        <p className="break-words text-sm font-bold text-[#101311] mt-1">
           {loading ? 'Loading...' : item.value || 'Not available'}
         </p>
       </div>
@@ -175,10 +189,6 @@ export const ProfilePage: React.FC = () => {
 </div>
 
 
-      {/* Two Column Grid: Skills & Projects */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Left Column: Skills & Interests (1/3) */}
-        <div className="space-y-6 md:col-span-1">
           {/* Skills */}
           <div className="bg-white rounded-xl border border-[#EDE4D4] p-5 shadow-subtle space-y-3">
             <div className="flex items-center justify-between">
@@ -202,33 +212,11 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <section className="bg-white rounded-xl border border-[#EDE4D4] p-5 shadow-subtle space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#172B3A]/70 flex items-center gap-1.5">
-              <Briefcase className="w-3.5 h-3.5 text-[#347653]" /> Offered Services
-            </h3>
-            <p className="text-xs text-[#172B3A]/70">No services listed on this profile.</p>
-          </section>
-        </div>
-
-        {/* Right Column: Projects & Experience (2/3) */}
-        <div className="md:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl border border-[#EDE4D4] p-5 sm:p-6 shadow-subtle space-y-4">
-            <div className="flex items-center justify-between border-b border-[#EDE4D4]/60 pb-3">
-              <h3 className="text-sm font-bold text-[#101311] flex items-center gap-2">
-                <FolderGit2 className="w-4 h-4 text-[#347653]" />
-                <span>Featured Engineering Projects & Prototypes</span>
-              </h3>
-            </div>
-            <p className="text-xs text-[#172B3A]/70">No projects added yet.</p>
-          </div>
-        </div>
-      </div>
-
       {/* Edit Profile Modal */}
       <Modal
         isOpen={editModalOpen}
         onClose={() => setEditModalOpen(false)}
-        title="Edit Student Profile"
+        title="Edit profile on this browser"
         maxWidth="lg"
       >
         <form onSubmit={handleSaveProfile} className="space-y-4 text-xs text-[#101311]">

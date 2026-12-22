@@ -1,8 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Search,
-  Bell,
   Menu,
   ChevronDown,
   User,
@@ -11,21 +9,19 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { Link } from 'react-router-dom';
+import { usePreferences } from '../../lib/preferences';
+import { Link, useLocation } from 'react-router-dom';
 
 interface TopNavProps {
   onOpenMobileMenu: () => void;
-  onOpenSearch: () => void;
-  onToggleNotifications: () => void;
-  unreadCount: number;
 }
 
-export const TopNav: React.FC<TopNavProps> = ({
-  onOpenMobileMenu,
-  onOpenSearch,
-  onToggleNotifications,
-  unreadCount,
-}) => {
+export const TopNav: React.FC<TopNavProps> = ({ onOpenMobileMenu }) => {
+  const { pathname } = useLocation();
+  const { prefs } = usePreferences();
+  const titles: Record<string, string> = {
+    '/services': 'Services', '/tiffins': 'Tiffins', '/rides': 'Rides', '/profile': 'My profile', '/settings': 'Settings'
+  };
   const { student, signOut } = useAuth();
 
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -51,7 +47,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   return (
     <header className="sticky top-0 z-20 h-16 bg-[#F5F0E4]/95 backdrop-blur-md border-b border-[#EDE4D4] px-4 sm:px-8 flex items-center justify-between gap-4 transition-colors">
 
-      {/* Left: Mobile hamburger + Global Search */}
+      {/* Left: Mobile menu and home */}
       <div className="flex items-center gap-3 flex-1 max-w-xl">
         <button
           onClick={onOpenMobileMenu}
@@ -61,44 +57,18 @@ export const TopNav: React.FC<TopNavProps> = ({
           <Menu className="w-5 h-5" />
         </button>
 
-        <button
-          onClick={onOpenSearch}
-          className="w-full flex items-center justify-between px-3.5 py-2 text-sm bg-white hover:bg-[#FAF8F2] border border-[#EDE4D4] rounded-xl text-[#101311]/60 shadow-xs transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#347653]"
-        >
-          <div className="flex items-center gap-2.5 truncate">
-            <Search className="w-4 h-4 text-[#347653] group-hover:scale-105 transition-transform" />
-            <span className="truncate text-xs sm:text-sm text-[#101311]/70">
-              Search people, events, services...
-            </span>
-          </div>
-
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-mono text-[#172B3A]/60 bg-[#EDE4D4]/60 rounded border border-[#EDE4D4]">
-            <span>⌘</span>K
-          </kbd>
-        </button>
+        <Link to="/" className="font-semibold text-[#172B3A] hover:underline">Home</Link>
+        {titles[pathname] && <span className="text-sm text-campus-navy/70">/ &nbsp; {titles[pathname]}</span>}
       </div>
 
       {/* Right Controls: Notifications & Profile */}
       <div className="flex items-center gap-2 sm:gap-4 shrink-0">
 
-        {/* Notifications */}
-        <button
-          onClick={onToggleNotifications}
-          className="relative p-2.5 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#EDE4D4] text-[#172B3A] transition-colors shadow-xs"
-          aria-label="Notifications"
-        >
-          <Bell className="w-4 h-4 text-[#172B3A]" />
-
-          {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#347653] px-1 text-[10px] font-bold text-white shadow-xs">
-              {unreadCount}
-            </span>
-          )}
-        </button>
-
         {/* Profile Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
+            aria-label="Account menu"
+            aria-expanded={profileDropdownOpen}
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
             className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#EDE4D4] transition-colors shadow-xs"
           >
@@ -107,12 +77,12 @@ export const TopNav: React.FC<TopNavProps> = ({
             </div>
 
             <div className="hidden md:flex flex-col text-left">
-              <span className="text-xs font-bold text-[#101311] leading-none">
+              <span className="max-w-48 truncate text-xs font-bold text-[#101311] leading-tight">
                 {student?.full_name || 'Student'}
               </span>
 
               <span className="text-[10px] text-[#172B3A]/70 mt-0.5">
-                {student?.usn || ''}
+                {prefs.hideUsn ? '' : student?.usn}
               </span>
             </div>
 
@@ -145,12 +115,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                 </Link>
 
                 <Link
-                  to="/services"
+                  to="/services?view=mine"
                   onClick={() => setProfileDropdownOpen(false)}
                   className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#101311] hover:bg-[#FAF8F2] transition-colors"
                 >
                   <ExternalLink className="w-4 h-4 text-[#172B3A]/60" />
-                  <span>My Active Offerings</span>
+                  <span>Writing bookings</span>
                 </Link>
 
                 <Link
@@ -159,7 +129,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#101311] hover:bg-[#FAF8F2] transition-colors"
                 >
                   <Sliders className="w-4 h-4 text-[#172B3A]/60" />
-                  <span>Preferences & Privacy</span>
+                  <span>Settings</span>
                 </Link>
               </div>
 

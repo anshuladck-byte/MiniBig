@@ -4,11 +4,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 
 import { DashboardPage } from './pages/DashboardPage';
-import { CampusFeedPage } from './pages/CampusFeedPage';
-import { DiscoverStudentsPage } from './pages/DiscoverStudentsPage';
 import { ServicesPage } from './pages/ServicesPage';
+import { TiffinsPage } from './pages/TiffinsPage';
 import { RidesPage } from './pages/RidesPage';
-import { ResourcesPage } from './pages/ResourcesPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 
@@ -31,6 +29,8 @@ function ProtectedRoute({ children }: { children: JSX.Element }) {
 
 
 export function App() {
+  const { student } = useAuth();
+
   return (
     <BrowserRouter>
       <Routes>
@@ -44,16 +44,14 @@ export function App() {
           path="/"
           element={
             <ProtectedRoute>
-              <AppLayout />
+              <AppLayout key={student?.usn} />
             </ProtectedRoute>
           }
         >
           <Route index element={<DashboardPage />} />
-          <Route path="feed" element={<CampusFeedPage />} />
-          <Route path="students" element={<DiscoverStudentsPage />} />
-          <Route path="services" element={<ServicesPage />} />
-          <Route path="rides" element={<RidesPage />} />
-          <Route path="resources" element={<ResourcesPage />} />
+          <Route path="services" element={<ServicesPage key={student?.usn} />} />
+          <Route path="tiffins" element={<TiffinsPage key={student?.usn} />} />
+          <Route path="rides" element={<RidesPage key={student?.usn} />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>

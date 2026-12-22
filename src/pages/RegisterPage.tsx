@@ -1,9 +1,10 @@
+import { AccountLayout } from '../components/common/AccountLayout';
 
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import api from '../lib/api';
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -102,37 +103,13 @@ export const RegisterPage: React.FC = () => {
   };
 
   const inputClass =
-    'w-full px-4 py-3 rounded-xl border border-[#D8D3C4] bg-white text-black outline-none focus:border-[#80875B] transition';
+    'w-full px-4 py-2.5 rounded-xl border border-[#D8D3C4] bg-white text-black outline-none focus:border-campus-green transition';
 
   return (
-    <div className="min-h-screen bg-[#FFFDF2] flex items-center justify-center p-5">
+    <AccountLayout title={verificationId ? 'Verify your email' : 'Create your account'} subtitle={verificationId ? 'Enter the code sent to your student email.' : 'Use your student email to join Campus.'}>
+        <form onSubmit={handleSubmit}>
 
-      <div className="w-full max-w-md">
-
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#80875B] text-white mb-4">
-            <GraduationCap size={30} />
-          </div>
-
-          <h1 className="text-3xl font-extrabold text-black">
-            Join Campus
-          </h1>
-
-          <p className="text-[#777568] mt-2">
-            Create your student account
-          </p>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white border border-[#E8E3D5] rounded-3xl p-6 sm:p-9 shadow-sm"
-        >
-
-          <h2 className="text-xl font-bold text-black mb-6">
-            Student Registration
-          </h2>
-
-          <fieldset disabled={loading} className="space-y-5">
+          <fieldset disabled={loading} className="space-y-4">
             <div>
               <label htmlFor="register-usn" className="block text-sm font-semibold mb-2">
                 University Seat Number (USN)
@@ -211,7 +188,7 @@ export const RegisterPage: React.FC = () => {
                 <label htmlFor="register-code" className="block text-sm font-semibold mb-2">
                   Email Verification Code
                 </label>
-                <p id="register-code-help" role="status" className="mb-2 break-words text-sm text-[#777568]">
+                <p id="register-code-help" role="status" className="mb-2 break-words text-sm text-campus-navy/75">
                   We sent a six-digit code to {form.email.trim().toLowerCase()}. It expires in 10 minutes.
                 </p>
                 <input
@@ -231,7 +208,7 @@ export const RegisterPage: React.FC = () => {
                   type="button"
                   disabled={resendSeconds > 0}
                   onClick={sendCode}
-                  className="mt-3 text-sm font-bold text-[#737C4C] hover:underline disabled:text-[#777568] disabled:no-underline"
+                  className="mt-3 text-sm font-bold text-campus-green-dark hover:underline disabled:text-campus-navy/75 disabled:no-underline"
                 >
                   {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}
                 </button>
@@ -248,29 +225,23 @@ export const RegisterPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-7 py-4 rounded-xl bg-black text-white font-bold flex items-center justify-center gap-2 hover:bg-[#80875B] transition disabled:opacity-50"
+            className="w-full mt-5 py-3 rounded-xl bg-campus-green text-white font-bold flex items-center justify-center gap-2 hover:bg-campus-green-hover transition disabled:opacity-50"
           >
-            {verificationId ? 'Verify Email and Create Account' : 'Send Verification Code'}
+            {loading ? 'Please wait…' : verificationId ? 'Verify and create account' : 'Send verification code'}
             {!loading && <ArrowRight size={18} />}
           </button>
 
-          <p className="text-center text-sm text-[#777568] mt-6">
+          <p className="text-center text-sm text-campus-navy/75 mt-6">
             Already registered?{' '}
             <Link
               to="/login"
-              className="font-bold text-[#737C4C] hover:underline"
+              className="font-bold text-campus-green-dark hover:underline"
             >
-              Login here
+              Sign in
             </Link>
           </p>
 
         </form>
-
-        <p className="text-center text-xs text-[#999384] mt-6">
-          Campus · Your college, connected.
-        </p>
-
-      </div>
-    </div>
+    </AccountLayout>
   );
 };

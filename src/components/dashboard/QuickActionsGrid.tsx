@@ -1,108 +1,28 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { BookOpenCheck, PlusCircle, Users, Car, Calendar } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import { ArrowUpRight, Car, PencilLine, Utensils } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-export const QuickActionsGrid: React.FC = () => {
-  const navigate = useNavigate();
+const actions = [
+  { to: '/services', title: 'Student services', detail: 'Offer writing help or find a writer.', icon: PencilLine, color: 'bg-[#E2EDE4] text-[#235037]' },
+  { to: '/tiffins', title: 'Home-cooked tiffins', detail: 'Buy or sell a freshly made meal.', icon: Utensils, color: 'bg-[#FFEBD3] text-[#925020]' },
+  { to: '/rides', title: 'Campus rides', detail: 'Book a seat or offer a lift.', icon: Car, color: 'bg-[#E4ECF8] text-[#345176]' },
+];
 
-  const actions = [
-    {
-      title: 'Find a tutor',
-      subtitle: 'DSA, Math, Systems',
-      icon: BookOpenCheck,
-      colorVariant: 'sage',
-      onClick: () => navigate('/services?category=Tutoring'),
-    },
-    {
-      title: 'Offer a service',
-      subtitle: 'Design, code, editing',
-      icon: PlusCircle,
-      colorVariant: 'forest',
-      onClick: () => navigate('/services?action=new'),
-    },
-    {
-      title: 'Find teammates',
-      subtitle: 'Hackathons & projects',
-      icon: Users,
-      colorVariant: 'mist',
-      onClick: () => navigate('/students'),
-    },
-    {
-      title: 'Explore rides',
-      subtitle: 'Campus commute pool',
-      icon: Car,
-      colorVariant: 'sand',
-      onClick: () => navigate('/rides'),
-    },
-    {
-      title: 'Discover events',
-      subtitle: 'Workshops & meetups',
-      icon: Calendar,
-      colorVariant: 'navy',
-      onClick: () => navigate('/feed'),
-    },
-  ];
-
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-      {actions.map((act) => {
-        const Icon = act.icon;
-        const isForest = act.colorVariant === 'forest';
-        const isNavy = act.colorVariant === 'navy';
-
-        return (
-          <button
-            key={act.title}
-            onClick={act.onClick}
-            className={cn(
-              'flex flex-col items-start p-3.5 sm:p-4 rounded-xl border text-left transition-all duration-200 group relative',
-              isForest
-                ? 'bg-[#347653] text-white border-[#2B6244] shadow-xs hover:bg-[#2B6244] hover:shadow-card'
-                : isNavy
-                ? 'bg-[#172B3A] text-white border-[#213D52] shadow-xs hover:bg-[#12222E] hover:shadow-card'
-                : act.colorVariant === 'sage'
-                ? 'bg-white hover:bg-[#FAF8F2] border-[#EDE4D4] text-[#101311] shadow-subtle hover:border-[#347653]/40'
-                : act.colorVariant === 'mist'
-                ? 'bg-white hover:bg-[#FAF8F2] border-[#EDE4D4] text-[#101311] shadow-subtle hover:border-[#347653]/40'
-                : 'bg-white hover:bg-[#FAF8F2] border-[#EDE4D4] text-[#101311] shadow-subtle hover:border-[#347653]/40'
-            )}
-          >
-            <div
-              className={cn(
-                'w-8 h-8 rounded-lg flex items-center justify-center mb-2.5 transition-transform group-hover:scale-105',
-                isForest
-                  ? 'bg-white/20 text-white'
-                  : isNavy
-                  ? 'bg-white/15 text-white'
-                  : act.colorVariant === 'sage'
-                  ? 'bg-[#DDE9D9] text-[#2C4F3B]'
-                  : act.colorVariant === 'mist'
-                  ? 'bg-[#E2E9E8] text-[#28444A]'
-                  : 'bg-[#EDE4D4] text-[#524430]'
-              )}
-            >
-              <Icon className="w-4 h-4" />
-            </div>
-            <span
-              className={cn(
-                'text-xs sm:text-sm font-bold tracking-tight block leading-snug',
-                isForest || isNavy ? 'text-white' : 'text-[#101311]'
-              )}
-            >
-              {act.title}
-            </span>
-            <span
-              className={cn(
-                'text-[11px] block mt-0.5 line-clamp-1',
-                isForest ? 'text-[#DDE9D9]' : isNavy ? 'text-[#E2E9E8]/70' : 'text-[#172B3A]/60'
-              )}
-            >
-              {act.subtitle}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-};
+export function QuickActionsGrid({ counts }: { counts: (number | undefined)[] }) {
+  return <nav aria-label="Student marketplaces" className="grid gap-4 md:grid-cols-3">
+    {actions.map(({ to, title, detail, icon: Icon, color }, i) => {
+      const count = counts[i];
+      const noun = ['post', 'tiffin', 'ride'][i];
+      return <Link key={to} to={to} className="group flex flex-col rounded-2xl border border-campus-sand bg-white p-5 shadow-subtle transition hover:-translate-y-0.5 hover:border-campus-green/40 hover:shadow-md">
+        <div className="flex items-center justify-between">
+          <Icon aria-hidden="true" className={'h-11 w-11 rounded-xl p-2.5 ' + color} />
+          <ArrowUpRight aria-hidden="true" className="h-5 w-5 text-campus-navy/50 group-hover:text-campus-green" />
+        </div>
+        <h2 className="mt-4 text-lg font-bold tracking-tight">{title}</h2>
+        <p className="mb-4 mt-1 text-sm text-campus-navy/75">{detail}</p>
+        {count !== undefined && <p className="mt-auto border-t border-campus-sand pt-3 text-xs font-bold text-campus-green-dark">
+          {count} {noun}{count === 1 ? '' : 's'} available
+        </p>}
+      </Link>;
+    })}
+  </nav>;
+}

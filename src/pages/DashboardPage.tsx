@@ -1,102 +1,88 @@
-import React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { WelcomeBanner } from '../components/dashboard/WelcomeBanner';
 import { QuickActionsGrid } from '../components/dashboard/QuickActionsGrid';
-import { CampusEventsSection } from '../components/dashboard/CampusEventsSection';
-import { AnnouncementsSection } from '../components/dashboard/AnnouncementsSection';
-import { ConnectPeopleSection } from '../components/dashboard/ConnectPeopleSection';
-import { UpcomingDeadlinesSection } from '../components/dashboard/UpcomingDeadlinesSection';
-import { Button } from '../components/common/Button';
-import { useNavigate } from 'react-router-dom';
-import { Car, Briefcase, ShieldCheck, ArrowRight } from 'lucide-react';
+import { loadJobs, stages } from '../lib/writing';
+import { ridesApi, departureLabel } from '../lib/rides';
+import { tiffinsApi } from '../lib/tiffins';
+import { usePreferences } from '../lib/preferences';
 
-export const DashboardPage: React.FC = () => {
-  const navigate = useNavigate();
+interface Activity { title: string; detail: string; to: string }
+interface Overview { counts: (number | undefined)[]; items: Activity[]; partial: boolean }
 
-  return (
-    <div className="space-y-8 pb-12">
-      {/* 1. Welcome Section */}
-      <WelcomeBanner />
+async function overview(showActivity: boolean): Promise<Overview> {
+  const [jobs, meals, rides, interests] = await Promise.allSettled([
+    loadJobs(), tiffinsApi.listings(), ridesApi.list(), showActivity ? tiffinsApi.interests() : undefined,
+  ]);
+  const items: Activity[] = [];
+  const counts: (number | undefined)[] = [];
+  if (jobs.status === 'fulfilled') {
+    counts[0] = jobs.value.data.filter(j => j.state === 'open' && !j.mine).length;
+    for (const j of jobs.value.data) {
+      if (j.state !== 'open' && j.state !== 'done') items.push({ title: j.subject, detail: stages[j.state], to: '/services?view=mine' });
+    }
+  }
+  if (meals.status === 'fulfilled') counts[1] = meals.value.data.filter(m => m.active && !m.is_owner).length;
+  if (interests.status === 'fulfilled') {
+    for (const t of interests.value?.data ?? []) {
+      if (t.paid || t.status === 'declined' || (!t.active && !t.reference)) continue;
+      const detail = t.status === 'pending' ? (t.incoming ? 'Review request' : 'Awaiting approval')
+        : t.reported ? (t.incoming ? 'Confirm receipt' : 'Awaiting confirmation') : 'Payment pending';
+      items.push({ title: t.title, detail, to: '/tiffins?view=requests' });
+    }
+  }
+  if (rides.status === 'fulfilled') {
+    counts[2] = rides.value.data.filter(r => !r.mine && !r.booked && !r.cancelled && r.available).length;
+    const trips = rides.value.data.filter(r => (r.mine || r.booked) && !r.cancelled);
+    items.unshift(...trips.map(r => ({ title: r.origin + ' → ' + r.destination, detail: departureLabel(r.departure), to: '/rides?view=mine' })));
+  }
+  return { counts, items, partial: [jobs, meals, rides, interests].some(r => r.status === 'rejected') };
+}
 
-      {/* 2. Quick Actions */}
-      <QuickActionsGrid />
+export function DashboardPage() {
+  const { prefs: { showActivity, refreshDashboard } } = usePreferences();
+  const [data, setData] = useState<Overview>();
+  const [busy, setBusy] = useState(false);
+  const version = useRef(0);
+  const refresh = useCallback(async () => {
+    const current = ++version.current;
+    setBusy(true);
+    const result = await overview(showActivity);
+    if (current === version.current) {
+      setData(result);
+      setBusy(false);
+    }
+  }, [showActivity]);
 
-      {/* 3. Happening on Campus Events */}
-      <CampusEventsSection />
+  useEffect(() => {
+    void refresh();
+    const timer = refreshDashboard ? window.setInterval(() => { if (!document.hidden) void refresh(); }, 30000) : undefined;
+    return () => { version.current++; window.clearInterval(timer); };
+  }, [refresh, refreshDashboard]);
 
-      {/* 4. Two-Column Layout for Feed/Notices and Sidebar Widgets */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (Span 2) */}
-        <div className="lg:col-span-2 space-y-6">
-          <AnnouncementsSection />
-          <ConnectPeopleSection />
-        </div>
-
-        {/* Right Column (Span 1) */}
-        <div className="space-y-6">
-          {/* Upcoming Deadlines */}
-          <UpcomingDeadlinesSection />
-
-          {/* Peer Services Spotlight Card */}
-          <div className="bg-white rounded-xl border border-[#EDE4D4] p-5 shadow-subtle space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#FAF8F2] border border-[#EDE4D4] flex items-center justify-center text-[#347653]">
-                <Briefcase className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-[#101311]">Student Services</h4>
-                <p className="text-[11px] text-[#172B3A]/60">Peer tutoring & creative skills</p>
-              </div>
-            </div>
-            <p className="text-xs text-[#172B3A]/80 leading-relaxed">
-              Browse tutoring and other services offered by students.
-            </p>
-            <div className="pt-2 border-t border-[#EDE4D4]/60 flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#347653] flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Academic Integrity First
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/services')}
-                iconRight={<ArrowRight className="w-3 h-3" />}
-              >
-                Browse
-              </Button>
-            </div>
-          </div>
-
-          {/* Campus Carpool Spotlight Card */}
-          <div className="bg-gradient-to-br from-[#172B3A] to-[#12222E] text-white rounded-xl p-5 shadow-subtle space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-[#DDE9D9]">
-                  <Car className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white">Daily Carpool</h4>
-                  <p className="text-[11px] text-[#E2E9E8]/70">Safe student commutes</p>
-                </div>
-              </div>
-              <span className="text-[10px] uppercase font-bold bg-[#347653] text-white px-2 py-0.5 rounded-full">
-                Eco
-              </span>
-            </div>
-            <p className="text-xs text-[#E2E9E8]/85 leading-relaxed">
-              Share fuel costs and skip crowded peak transit. Connect with fellow students commuting along your metro route.
-            </p>
-            <div className="pt-2 border-t border-[#213D52] flex items-center justify-between">
-              <Button
-                variant="subtle"
-                size="sm"
-                onClick={() => navigate('/rides')}
-                className="bg-white/10 hover:bg-white/20 text-white border-transparent"
-              >
-                View Rides
-              </Button>
-            </div>
-          </div>
-        </div>
+  return <div className="space-y-6 text-campus-navy">
+    <WelcomeBanner />
+    <section>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-lg font-extrabold tracking-tight">Marketplace</h2>
+        <button className="flex items-center gap-2 p-2 text-xs font-bold text-campus-green-dark" disabled={busy} onClick={() => void refresh()}>
+          <RefreshCw size={14} className={busy ? 'animate-spin' : ''} />{busy ? 'Updating' : 'Refresh'}
+        </button>
       </div>
-    </div>
-  );
-};
+      {data?.partial && <p role="status" className="mb-3 text-sm">Some updates are unavailable. Refresh to try again.</p>}
+      <QuickActionsGrid counts={data?.counts ?? []}/>
+    </section>
+    {showActivity && !!data?.items.length && <section>
+      <h2 className="mb-3 text-lg font-extrabold tracking-tight">My activity</h2>
+      <div className="divide-y divide-campus-sand overflow-hidden rounded-2xl border border-campus-sand bg-white">
+        {data.items.slice(0, 6).map((item, i) =>
+          <Link key={i} to={item.to} className="flex items-center gap-3 px-5 py-4 text-sm hover:bg-campus-cream-subtle">
+            <span className="min-w-0 flex-1 truncate font-semibold">{item.title}</span>
+            <span className="max-w-[45%] text-xs text-campus-navy/75">{item.detail}</span>
+            <ArrowRight size={16} className="text-campus-green"/>
+          </Link>)}
+      </div>
+    </section>}
+  </div>;
+}

@@ -1,6 +1,9 @@
 
 import os
+import secrets
 import jwt
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from datetime import datetime, timedelta, timezone
 from pwdlib import PasswordHash
@@ -10,13 +13,11 @@ from pwdlib import PasswordHash
 password_hash = PasswordHash.recommended()
 
 # JWT configuration
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "development-secret-change-before-deployment"
-)
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_urlsafe(48)
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
+security = HTTPBearer()
 
 
 def hash_password(password: str) -> str:
@@ -65,3 +66,10 @@ def verify_access_token(token: str) -> str | None:
 
     except jwt.InvalidTokenError:
         return None
+
+
+def require_student_id(credentials: HTTPAuthorizationCredentials = Depends(security)) -> int:
+    student_id = verify_access_token(credentials.credentials)
+    if not student_id or len(student_id) > 19 or int(student_id) > 2**63 - 1:
+        raise HTTPException(401, "Invalid or expired token")
+    return int(student_id)

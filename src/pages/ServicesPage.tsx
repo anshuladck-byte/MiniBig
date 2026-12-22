@@ -16,8 +16,23 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { WritingBoard } from '../components/services/WritingBoard';
 
 export const ServicesPage: React.FC = () => {
+  const [writing, setWriting] = useState(true);
+  return (
+    <div className="space-y-5">
+      <nav className="flex flex-wrap gap-2" aria-label="Service types">
+        <Button variant={writing ? 'navy' : 'secondary'} onClick={() => setWriting(true)}>Journals & assignments</Button>
+        <Button variant={!writing ? 'navy' : 'secondary'} onClick={() => setWriting(false)}>Other services</Button>
+      </nav>
+      {writing && <WritingBoard />}
+      <div hidden={writing}><GeneralServices /></div>
+    </div>
+  );
+};
+
+function GeneralServices() {
   const [services, setServices] = useState<CampusService[]>(CAMPUS_SERVICES);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -85,7 +100,7 @@ export const ServicesPage: React.FC = () => {
         <div className="mt-5 p-3.5 bg-[#FAF8F2] rounded-xl border border-[#EDE4D4] flex items-start gap-2.5 text-xs text-[#172B3A]/85">
           <ShieldCheck className="w-4 h-4 text-[#347653] shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <strong className="text-[#101311]">Academic Integrity Notice:</strong> Campus strictly encourages conceptual tutoring, code review, design polish, and skill mentorship. Paying peers to do homework or graded coursework is strictly prohibited.
+            <strong className="text-[#101311]">Academic Integrity Notice:</strong> Check your course rules before arranging writing assistance, tutoring or review.
           </p>
         </div>
 

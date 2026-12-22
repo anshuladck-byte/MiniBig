@@ -1,4 +1,6 @@
 import hmac
+import json
+from urllib.request import Request, urlopen
 import os
 import smtplib
 import ssl
@@ -22,6 +24,10 @@ def code_digest(secret, email, verification_id, code):
 
 
 def smtp_settings():
+    if os.getenv("BREVO_API_KEY"):
+        if not os.getenv("BREVO_FROM"):
+            raise ValueError("Missing Brevo sender")
+        return {"sender": os.environ["BREVO_FROM"], "key": os.environ["BREVO_API_KEY"]}
     host = os.environ.get("SMTP_HOST")
     sender = os.environ.get("SMTP_FROM")
     username = os.environ.get("SMTP_USERNAME")
@@ -33,17 +39,30 @@ def smtp_settings():
 
 
 def send_registration_code(settings, email, code):
-    host, port, sender, username, password = settings
-    message = EmailMessage()
-    message["Subject"] = "Your Campus verification code"
-    message["From"] = sender
-    message["To"] = email
-    message.set_content(
+    subject = "Your Campus verification code"
+    body = (
         f"Your Campus registration code is {code}. "
         f"It expires in {CODE_LIFETIME // 60} minutes.\n\n"
         "If you didn't request this code, you can ignore this email."
     )
 
+    if isinstance(settings, dict):
+        payload = {"sender": {"name": "Campus", "email": settings["sender"]},
+                   "to": [{"email": email}], "subject": subject, "textContent": body}
+        request = Request("https://api.brevo.com/v3/smtp/email",
+                          data=json.dumps(payload).encode(),
+                          headers={"Content-Type": "application/json", "api-key": settings["key"]})
+        with urlopen(request, timeout=10) as response:
+            if response.status != 201:
+                raise OSError("Email not accepted")
+        return
+
+    host, port, sender, username, password = settings
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = sender
+    message["To"] = email
+    message.set_content(body)
     context = ssl.create_default_context()
     client = (
         smtplib.SMTP_SSL(host, port, timeout=10, context=context)

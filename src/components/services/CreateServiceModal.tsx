@@ -18,7 +18,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
 }) => {
   const { student } = useAuth();
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<ServiceCategory>('Tutoring');
+  const [category, setCategory] = useState<ServiceCategory>('Design');
   const [price, setPrice] = useState('');
   const [priceModel, setPriceModel] = useState<'Per Hour' | 'Per Project' | 'Per Session'>('Per Hour');
   const [description, setDescription] = useState('');
@@ -70,7 +70,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
           <input
             type="text"
             required
-            placeholder="e.g., Python & Data Structures Mentoring, Figma Prototype Review"
+            placeholder="e.g., Logo Design, Figma Prototype Review"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
@@ -85,7 +85,6 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
               onChange={(e) => setCategory(e.target.value as ServiceCategory)}
               className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
             >
-              <option value="Tutoring">Tutoring</option>
               <option value="Design">Design</option>
               <option value="Development">Development</option>
               <option value="Photography">Photography</option>

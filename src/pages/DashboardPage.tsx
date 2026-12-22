@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { WelcomeBanner } from '../components/dashboard/WelcomeBanner';
 import { QuickActionsGrid } from '../components/dashboard/QuickActionsGrid';
 import { resaleApi } from '../lib/resale';
+import { tutoringApi, sessionStatus } from '../lib/tutoring';
 import { loadJobs, stages } from '../lib/writing';
 import { ridesApi, departureLabel } from '../lib/rides';
 import { tiffinsApi } from '../lib/tiffins';
@@ -13,8 +14,8 @@ interface Activity { title: string; detail: string; to: string }
 interface Overview { counts: (number | undefined)[]; items: Activity[]; partial: boolean }
 
 async function overview(showActivity: boolean): Promise<Overview> {
-  const [jobs, meals, rides, interests, market] = await Promise.allSettled([
-    loadJobs(), tiffinsApi.listings(), ridesApi.list(), showActivity ? tiffinsApi.interests() : undefined, resaleApi.list(),
+  const [jobs, meals, rides, interests, market, tutoring] = await Promise.allSettled([
+    loadJobs(), tiffinsApi.listings(), ridesApi.list(), showActivity ? tiffinsApi.interests() : undefined, resaleApi.list(), tutoringApi.list(),
   ]);
   const items: Activity[] = [];
   const counts: (number | undefined)[] = [];
@@ -22,6 +23,15 @@ async function overview(showActivity: boolean): Promise<Overview> {
     counts[0] = jobs.value.data.filter(j => j.state === 'open' && !j.mine).length;
     for (const j of jobs.value.data) {
       if (j.state !== 'open' && j.state !== 'done') items.push({ title: j.subject, detail: stages[j.state], to: '/services?view=mine' });
+    }
+  }
+  if (tutoring.status === 'fulfilled') {
+    const sessions = tutoring.value.data;
+    counts[4] = sessions.filter(s => s.state === 'open' && !s.mine).length;
+    for (const session of sessions) {
+      if (['pending', 'booked', 'owner_done', 'partner_done'].includes(session.state)) {
+        items.push({ title: 'Tutoring · ' + session.subject, detail: sessionStatus(session), to: '/services?type=tutoring&view=mine' });
+      }
     }
   }
   if (meals.status === 'fulfilled') counts[1] = meals.value.data.filter(m => m.active && !m.is_owner).length;
@@ -49,7 +59,7 @@ async function overview(showActivity: boolean): Promise<Overview> {
       }
     }
   }
-  return { counts, items, partial: [jobs, meals, rides, interests, market].some(r => r.status === 'rejected') };
+  return { counts, items, partial: [jobs, meals, rides, interests, market, tutoring].some(r => r.status === 'rejected') };
 }
 
 export function DashboardPage() {

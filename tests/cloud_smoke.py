@@ -161,6 +161,73 @@ def check_resale(fetch, seller):
     print("PASS resale listings, photos, approvals, contact privacy, sold and withdrawn items")
 
 
+def check_tutoring(fetch, owner):
+    from auth import create_access_token
+    from database import get_connection, initialize_database
+
+    partner, observer = create_access_token(2), create_access_token(3)
+    board = "/api/tutoring"
+    starts = int(time.time()) + 3600
+    offer = dict(kind="offer", subject="Maths", details="Calculus practice", mode="Online",
+                 starts=starts, minutes=60, price=120, phone="9000000001")
+    reply = dict(note="Help with integration", phone="9000000002")
+
+    def rejected(expected, *args):
+        try:
+            fetch(*args)
+        except HTTPError as error:
+            assert error.code == expected, error.code
+        else:
+            raise AssertionError(f"Expected {expected}")
+
+    rejected(401, board)
+    for change in [dict(price=-1), dict(minutes=0), dict(starts=1), dict(phone="42")]:
+        rejected(422, board, {**offer, **change}, owner)
+    key = fetch(board, offer, owner)["id"]
+    path = board + "/" + str(key)
+    assert offer["phone"] not in str(fetch(board, token=partner))
+    rejected(409, path + "/1/reply", reply, owner)
+    fetch(path + "/1/reply", reply, partner)
+    rejected(409, path + "/1/reply", reply, observer)
+    rejected(409, path + "/2/accept", {}, partner)
+    rejected(404, path + "/2/accept", {}, observer)
+    assert fetch(board, token=observer) == []
+    assert fetch(board, token=owner)[0]["contact"] is None
+    assert fetch(board, token=partner)[0]["contact"] is None
+    fetch(path + "/2/withdraw", {}, partner)
+    assert fetch(board, token=observer)[0]["note"] is None
+    fetch(path + "/3/reply", reply, partner)
+    rejected(409, path + "/2/accept", {}, owner)
+    fetch(path + "/4/decline", {}, owner)
+    fetch(path + "/5/reply", reply, partner)
+    fetch(path + "/6/accept", {}, owner)
+    initialize_database()
+    assert fetch(board, token=partner)[0]["contact"] == offer["phone"]
+    assert fetch(board, token=owner)[0]["contact"] == reply["phone"]
+    assert fetch(board, token=observer) == []
+    rejected(409, path + "/7/complete", {}, partner)
+    request = dict(offer, kind="request", mode="On campus", price=0, starts=starts+60)
+    other = board + "/" + str(fetch(board, request, observer)["id"])
+    fetch(other + "/1/reply", reply, partner)
+    rejected(409, other + "/2/accept", {}, observer)
+    fetch(other + "/2/decline", {}, observer)
+    fetch(other + "/3/cancel", {}, observer)
+    with closing(get_connection()) as db, db:
+        db.execute("UPDATE tutoring_sessions SET starts=? WHERE id=?", (starts-8000, key))
+    fetch(path + "/7/complete", {}, partner)
+    rejected(409, path + "/8/complete", {}, partner)
+    assert fetch(board, token=owner)[0]["state"] == "partner_done"
+    fetch(path + "/8/complete", {}, owner)
+    completed = fetch(board, token=partner)[0]
+    assert completed["state"] == "done" and completed["contact"] is None
+    free = board + "/" + str(fetch(board, request, observer)["id"])
+    fetch(free + "/1/reply", reply, partner)
+    fetch(free + "/2/accept", {}, observer)
+    fetch(free + "/3/cancel", {}, partner)
+    assert all(s["contact"] is None for s in fetch(board, token=observer))
+    print("PASS tutoring privacy, requests, approvals, stale replies, conflicts, cancellation and completion")
+
+
 def run():
     import cloud
     with socket.socket() as sock:
@@ -186,7 +253,7 @@ def run():
 
             assert fetch("/health")["status"] == "ok"
             page = fetch("/")
-            assert page == fetch("/resale") == fetch("/jobs") == fetch("/admin") == fetch("/rides") == fetch("/register")
+            assert page == fetch("/services?type=tutoring") == fetch("/resale") == fetch("/jobs") == fetch("/admin") == fetch("/rides") == fetch("/register")
             assert fetch("/campus.svg")
             bundle = fetch(re.search(rb'src="(/assets/[^"]+.js)"', page)[1].decode())
             assert b"127.0.0.1:8000" not in bundle
@@ -205,6 +272,7 @@ def run():
             assert fetch("/api/me", token=token)["usn"] == credentials["usn"]
             check_admin(fetch, token, email)
             check_resale(fetch, token)
+            check_tutoring(fetch, token)
             print("PASS health, deep links, bundle, mocked OTP, registration, login and profile")
         finally:
             server.should_exit = True

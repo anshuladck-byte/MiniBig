@@ -53,6 +53,20 @@ def initialize_database():
     """)
 
     connection.executescript("""
+        CREATE TABLE IF NOT EXISTS tutoring_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            owner INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            partner INTEGER REFERENCES students(id) ON DELETE CASCADE,
+            kind TEXT NOT NULL CHECK(kind IN ('offer','request')),
+            subject TEXT NOT NULL, details TEXT NOT NULL, mode TEXT NOT NULL,
+            starts INTEGER NOT NULL, minutes INTEGER NOT NULL,
+            price INTEGER NOT NULL CHECK(price >= 0),
+            owner_phone TEXT NOT NULL, partner_phone TEXT, note TEXT,
+            revision INTEGER NOT NULL DEFAULT 1,
+            state TEXT NOT NULL DEFAULT 'open'
+                CHECK(state IN ('open','pending','booked','owner_done','partner_done','done','cancelled'))
+        );
+        CREATE INDEX IF NOT EXISTS tutoring_starts ON tutoring_sessions(starts);
         CREATE TABLE IF NOT EXISTS resale_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             seller INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,

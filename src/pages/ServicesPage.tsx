@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { TutoringBoard } from '../components/services/TutoringBoard';
 import { CAMPUS_SERVICES } from '../data/campusData';
 import { CampusService, ServiceCategory } from '../types';
 import { Badge } from '../components/common/Badge';
@@ -19,15 +21,21 @@ import { cn } from '../lib/utils';
 import { WritingBoard } from '../components/services/WritingBoard';
 
 export const ServicesPage: React.FC = () => {
-  const [writing, setWriting] = useState(true);
+  const [params, setParams] = useSearchParams();
+  const type = params.get('type');
+  const active = type === 'tutoring' || type === 'other' ? type : 'writing';
+  const sections = { writing: 'Journals & assignments', tutoring: 'Tutoring', other: 'Other services' };
   return (
     <div className="space-y-5">
       <nav className="flex flex-wrap gap-2" aria-label="Service types">
-        <Button variant={writing ? 'navy' : 'secondary'} onClick={() => setWriting(true)}>Journals & assignments</Button>
-        <Button variant={!writing ? 'navy' : 'secondary'} onClick={() => setWriting(false)}>Other services</Button>
+        {Object.entries(sections).map(([key, title]) => (
+          <Button key={key} variant={active === key ? 'navy' : 'secondary'} aria-pressed={key === active}
+            onClick={() => setParams(key === 'writing' ? {} : { type: key })}>{title}</Button>
+        ))}
       </nav>
-      {writing && <WritingBoard />}
-      <div hidden={writing}><GeneralServices /></div>
+      {active === 'writing' && <WritingBoard />}
+      {active === 'tutoring' && <TutoringBoard />}
+      <div hidden={active !== 'other'}><GeneralServices /></div>
     </div>
   );
 };
@@ -41,7 +49,6 @@ function GeneralServices() {
 
   const categories = [
     'All',
-    'Tutoring',
     'Design',
     'Development',
     'Photography',
@@ -110,7 +117,7 @@ function GeneralServices() {
             <Search className="w-4 h-4 text-[#347653] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search services (e.g. DSA tutoring, Figma review, React debug)..."
+              placeholder="Search design, development and more"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full text-xs pl-9 pr-3 py-2.5 bg-white rounded-xl border border-[#EDE4D4] text-[#101311] placeholder:text-[#101311]/40 focus:outline-none focus:border-[#347653]"

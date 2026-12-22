@@ -25,6 +25,7 @@ from tiffins import router as tiffin_router
 from payments import router as payment_router
 from writing import router as writing_router
 from rides import router as rides_router
+from tutoring import router as tutoring_router
 from resale import router as resale_router
 from admin import is_admin, router as admin_router
 
@@ -34,6 +35,7 @@ app.include_router(tiffin_router)
 app.include_router(payment_router)
 app.include_router(writing_router)
 app.include_router(rides_router)
+app.include_router(tutoring_router)
 app.include_router(resale_router)
 app.include_router(admin_router)
 logger = logging.getLogger(__name__)

@@ -3,7 +3,7 @@ import { usePreferences } from '../lib/preferences';
 
 const options = [
   ['hideUsn', EyeOff, 'Hide my USN', 'Keep your student number off the dashboard and navigation when sharing your screen.'],
-  ['showActivity', ListChecks, 'Show my activity', 'Include current writing jobs, tiffin requests and upcoming rides on the dashboard.'],
+  ['showActivity', ListChecks, 'Show my activity', 'Show tutoring sessions, writing jobs, marketplace requests and rides on the dashboard.'],
   ['refreshDashboard', RefreshCw, 'Refresh the dashboard automatically', 'Check for changes every 30 seconds while the dashboard is visible.'],
 ] as const;
 

@@ -1,6 +1,6 @@
 import React from 'react';
-import { SAMPLE_DEADLINES } from '../../data/sampleData';
-import { CalendarClock, AlertCircle, ArrowRight } from 'lucide-react';
+import { CAMPUS_DEADLINES } from '../../data/campusData';
+import { CalendarClock, ArrowRight } from 'lucide-react';
 import { Badge } from '../common/Badge';
 import { useNavigate } from 'react-router-dom';
 
@@ -34,7 +34,10 @@ export const UpcomingDeadlinesSection: React.FC = () => {
 
       {/* Deadlines List */}
       <div className="space-y-2.5">
-        {SAMPLE_DEADLINES.map((item) => (
+        {CAMPUS_DEADLINES.length === 0 && (
+          <p className="col-span-full rounded-xl border border-[#EDE4D4] bg-white p-4 text-xs text-[#172B3A]/70">No deadlines posted yet.</p>
+        )}
+        {CAMPUS_DEADLINES.map((item) => (
           <div
             key={item.id}
             className="p-3 rounded-xl bg-[#FAF8F2] border border-[#EDE4D4]/80 flex items-center justify-between gap-3 hover:border-[#347653]/30 transition-colors"
@@ -74,11 +77,6 @@ export const UpcomingDeadlinesSection: React.FC = () => {
         ))}
       </div>
 
-      {/* Sample demonstration disclaimer */}
-      <div className="pt-2 border-t border-[#EDE4D4]/60 flex items-center gap-1.5 text-[11px] text-[#172B3A]/60">
-        <AlertCircle className="w-3.5 h-3.5 text-[#524430] shrink-0" />
-        <span>Demonstration sample data • Independent student tracker</span>
-      </div>
     </div>
   );
 };

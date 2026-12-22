@@ -3,10 +3,12 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GraduationCap, ArrowRight } from 'lucide-react';
 import api from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { refreshStudent } = useAuth();
 
   const [usn, setUsn] = useState('');
   const [password, setPassword] = useState('');
@@ -31,10 +33,10 @@ export const LoginPage: React.FC = () => {
         response.data.access_token
       );
 
-      localStorage.setItem(
-        'campus_student',
-        JSON.stringify(response.data.student)
-      );
+      if (!(await refreshStudent())) {
+        setError('Could not load your account. Please sign in again.');
+        return;
+      }
 
       navigate('/', { replace: true });
 

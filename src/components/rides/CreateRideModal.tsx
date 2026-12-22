@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
 import { CampusRide } from '../../types';
 import { Button } from '../common/Button';
-import { CURRENT_USER } from '../../data/sampleData';
+import { useAuth } from '../../context/AuthContext';
 import { Plus, ShieldAlert } from 'lucide-react';
 
 interface CreateRideModalProps {
@@ -16,27 +16,28 @@ export const CreateRideModal: React.FC<CreateRideModalProps> = ({
   onClose,
   onAddRide,
 }) => {
+  const { student } = useAuth();
   const [originArea, setOriginArea] = useState('');
-  const [destinationArea, setDestinationArea] = useState('Campus Main Gate / Engineering Quad');
-  const [departureTime, setDepartureTime] = useState('8:30 AM');
-  const [departureDate, setDepartureDate] = useState('Tomorrow');
+  const [destinationArea, setDestinationArea] = useState('');
+  const [departureTime, setDepartureTime] = useState('');
+  const [departureDate, setDepartureDate] = useState('');
   const [seatsTotal, setSeatsTotal] = useState(3);
-  const [costSharingEstimate, setCostSharingEstimate] = useState('₹45 / person');
+  const [costSharingEstimate, setCostSharingEstimate] = useState('');
   const [vehicleType, setVehicleType] = useState('Car (Sedan)');
   const [notes, setNotes] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!student) return;
     const newRide: CampusRide = {
       id: `ride-${Date.now()}`,
       driver: {
-        id: CURRENT_USER.id,
-        name: CURRENT_USER.name,
-        department: 'CSE',
-        semester: CURRENT_USER.semester,
-        avatar: CURRENT_USER.avatar,
-        rating: 5.0,
-        ridesGiven: 1,
+        id: student.usn,
+        name: student.full_name,
+        department: student.branch || '',
+        semester: student.semester?.toString() || '',
+        rating: null,
+        ridesGiven: 0,
       },
       originArea,
       destinationArea,

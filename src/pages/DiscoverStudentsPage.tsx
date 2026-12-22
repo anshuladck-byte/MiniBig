@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SAMPLE_STUDENTS } from '../data/sampleData';
+import { CAMPUS_STUDENTS } from '../data/campusData';
 import { StudentProfile } from '../types';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
@@ -10,7 +10,6 @@ import {
   Sparkles,
   UserPlus,
   Briefcase,
-  Flame,
   ArrowRight,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -41,7 +40,7 @@ export const DiscoverStudentsPage: React.FC = () => {
     'Tailwind CSS',
   ];
 
-  const filteredStudents = SAMPLE_STUDENTS.filter((s) => {
+  const filteredStudents = CAMPUS_STUDENTS.filter((s) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       s.name.toLowerCase().includes(q) ||
@@ -79,7 +78,7 @@ export const DiscoverStudentsPage: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <span className="text-xs text-[#172B3A]/60 font-semibold">
-              {SAMPLE_STUDENTS.length} peer profiles available
+              {CAMPUS_STUDENTS.length} peer profiles available
             </span>
           </div>
         </div>
@@ -140,62 +139,10 @@ export const DiscoverStudentsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Project Collaboration Board (HackSprint & Mini-Project Teams Looking for Members) */}
-      <div className="bg-[#FAF8F2] rounded-xl border border-[#EDE4D4] p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Flame className="w-4 h-4 text-amber-600" />
-            <h3 className="text-sm font-bold text-[#101311]">
-              Team Formation Board: HackSprint 2026 & Mini-Projects
-            </h3>
-          </div>
-          <span className="text-[11px] font-semibold text-[#347653]">3 active team calls</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="p-3 bg-white rounded-lg border border-[#EDE4D4] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#101311]">Team Campus Carbon</span>
-              <Badge variant="navy" size="sm">
-                HackSprint Track
-              </Badge>
-            </div>
-            <p className="text-xs text-[#172B3A]/75">
-              Building an automated college cafeteria food-waste prediction model. Seeking: 1 Frontend Engineer (React/Tailwind) & 1 Data Visualization person.
-            </p>
-            <div className="pt-1 flex items-center justify-between text-[11px]">
-              <span className="text-[#347653] font-medium">Led by Rohan Patel (CS & AI)</span>
-              <button
-                onClick={() => setSelectedStudent(SAMPLE_STUDENTS[1])}
-                className="text-[#347653] font-semibold hover:underline flex items-center gap-1"
-              >
-                Apply to team <ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-
-          <div className="p-3 bg-white rounded-lg border border-[#EDE4D4] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#101311]">Team Autonomous Quad</span>
-              <Badge variant="mist" size="sm">
-                5th Sem Hardware
-              </Badge>
-            </div>
-            <p className="text-xs text-[#172B3A]/75">
-              LoRa telemetry and obstacle avoidance drone. Seeking: 1 Python/Web dev to stream telemetry data onto a real-time dashboard.
-            </p>
-            <div className="pt-1 flex items-center justify-between text-[11px]">
-              <span className="text-[#347653] font-medium">Led by Sneha Nair (ECE)</span>
-              <button
-                onClick={() => setSelectedStudent(SAMPLE_STUDENTS[2])}
-                className="text-[#347653] font-semibold hover:underline flex items-center gap-1"
-              >
-                Apply to team <ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <section className="bg-white rounded-xl border border-[#EDE4D4] p-5 space-y-2">
+        <h2 className="text-sm font-bold text-[#101311]">Team Formation Board</h2>
+        <p className="text-xs text-[#172B3A]/70">No teams are looking for members yet.</p>
+      </section>
 
       {/* Student Cards Grid */}
       <div className="space-y-3">
@@ -208,7 +155,7 @@ export const DiscoverStudentsPage: React.FC = () => {
 
         {filteredStudents.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-xl border border-[#EDE4D4] text-xs text-[#172B3A]/60">
-            No students found matching your criteria. Try resetting the filters.
+            {CAMPUS_STUDENTS.length === 0 ? "No public student profiles yet." : "No students match your filters."}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

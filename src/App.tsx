@@ -14,12 +14,15 @@ import { SettingsPage } from './pages/SettingsPage';
 
 import { RegisterPage } from './pages/RegisterPage';
 import { LoginPage } from './pages/LoginPage';
+import { useAuth } from './context/AuthContext';
 
 
 function ProtectedRoute({ children }: { children: JSX.Element }) {
-  const token = localStorage.getItem('campus_token');
+  const { student, loading } = useAuth();
 
-  if (!token) {
+  if (loading) return <p role="status" className="p-6">Loading your account...</p>;
+
+  if (!student) {
     return <Navigate to="/login" replace />;
   }
 

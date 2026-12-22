@@ -33,13 +33,13 @@ def verify_password(
     )
 
 
-def create_access_token(usn: str) -> str:
+def create_access_token(student_id: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     payload = {
-        "sub": usn,
+        "sub": f"student:{student_id}",
         "exp": expire
     }
 
@@ -49,7 +49,7 @@ def create_access_token(usn: str) -> str:
         algorithm=ALGORITHM
     )
 
-def verify_access_token(token: str):
+def verify_access_token(token: str) -> str | None:
     try:
         payload = jwt.decode(
             token,
@@ -57,12 +57,11 @@ def verify_access_token(token: str):
             algorithms=[ALGORITHM]
         )
 
-        usn = payload.get("sub")
-
-        if not usn:
-            return None
-
-        return usn
+        subject = payload.get("sub", "")
+        prefix, _, student_id = subject.partition(":")
+        if prefix == "student" and student_id.isascii() and student_id.isdecimal():
+            return student_id
+        return None
 
     except jwt.InvalidTokenError:
         return None

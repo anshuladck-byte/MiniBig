@@ -4,7 +4,7 @@ title MiniBig Launcher
 set "PROJECT_DIR=%~dp0"
 
 echo Starting MiniBig Backend...
-start "MiniBig Backend" cmd /k "cd /d ""%PROJECT_DIR%backend"" && call .venv\Scripts\activate.bat && uvicorn main:app --reload"
+start "MiniBig Backend" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%Start-MiniBigBackend.ps1" -Reload
 
 echo Starting MiniBig Frontend...
 start "MiniBig Frontend" cmd /k "cd /d ""%PROJECT_DIR%"" && npm run dev"

@@ -1,12 +1,21 @@
 
+import hmac
+import logging
+import secrets
 import sqlite3
+from contextlib import closing
+from time import time
 
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import get_connection, initialize_database
-from schemas import StudentRegister, StudentLogin
+from schemas import RegistrationEmail, StudentRegister, StudentLogin
+from registration_email import (
+    CODE_LIFETIME, MAX_ATTEMPTS, RESEND_DELAY,
+    code_digest, send_registration_code, smtp_settings, verification_secret,
+)
 from auth import (
     hash_password,
     verify_password,
@@ -17,6 +26,7 @@ from auth import (
 
 app = FastAPI(title="Campus Ecosystem API")
 security = HTTPBearer()
+logger = logging.getLogger(__name__)
 
 # Allow the React frontend to communicate with this backend
 app.add_middleware(
@@ -41,54 +51,119 @@ def home():
     return {"message": "Campus API is running"}
 
 
-# STUDENT REGISTRATION
-@app.post("/register")
-def register_student(student: StudentRegister):
-
-    connection = get_connection()
-
+@app.post("/register/email-code")
+def request_email_code(address: RegistrationEmail, request: Request):
     try:
+        settings = smtp_settings()
+        secret = verification_secret()
+    except ValueError:
+        raise HTTPException(503, "Registration email is unavailable. Please try again later.")
+
+    email = address.email.lower()
+    client_host = request.client.host if request.client else "unknown"
+    sender_digest = hmac.digest(secret, f"email-send\n{client_host}".encode(), "sha256").hex()
+    verification_id = secrets.token_urlsafe(24)
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    digest = code_digest(secret, email, verification_id, code)
+
+    with closing(get_connection()) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
+        now = int(time())
+        connection.execute("DELETE FROM registration_codes WHERE expires_at <= ?", (now,))
+        connection.execute("DELETE FROM registration_email_sends WHERE sent_at <= ?", (now - 3600,))
+        previous = connection.execute(
+            "SELECT expires_at FROM registration_codes WHERE email = ?", (email,)
+        ).fetchone()
+        if previous and now < previous["expires_at"] - CODE_LIFETIME + RESEND_DELAY:
+            raise HTTPException(429, "Please wait a minute before requesting another code.")
+
+        sends = connection.execute(
+            "SELECT COUNT(*) FROM registration_email_sends WHERE sender_digest = ?", (sender_digest,)
+        ).fetchone()[0]
+        if sends >= 20:
+            raise HTTPException(429, "Too many code requests. Please try again later.")
+
         connection.execute(
             """
-            INSERT INTO students (
-                full_name,
-                usn,
-                email,
-                phone,
-                branch,
-                semester,
-                section,
-                password_hash
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO registration_codes (email, verification_id, code_digest, expires_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(email) DO UPDATE SET
+                verification_id = excluded.verification_id,
+                code_digest = excluded.code_digest,
+                expires_at = excluded.expires_at,
+                failed_attempts = 0
             """,
-            (
-                student.full_name.strip(),
-                student.usn.strip().upper(),
-                student.email.strip().lower(),
-                student.phone.strip(),
-                student.branch,
-                student.semester,
-                student.section.strip(),
-                hash_password(student.password)
+            (email, verification_id, digest, now + CODE_LIFETIME),
+        )
+        connection.execute(
+            "INSERT INTO registration_email_sends (sender_digest, sent_at) VALUES (?, ?)",
+            (sender_digest, now),
+        )
+
+    try:
+        send_registration_code(settings, email, code)
+    except (OSError, ValueError) as error:
+        logger.warning("Registration email delivery failed (%s)", type(error).__name__)
+        raise HTTPException(503, "Could not send the code. Please try again in a minute.")
+
+    return {"verification_id": verification_id, "resend_after": RESEND_DELAY}
+
+
+@app.post("/register")
+def register_student(student: StudentRegister):
+    try:
+        secret = verification_secret()
+    except ValueError:
+        raise HTTPException(503, "Registration email is unavailable. Please try again later.")
+
+    email = student.email.lower()
+    with closing(get_connection()) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
+        verification = connection.execute(
+            """
+            SELECT code_digest, expires_at, failed_attempts
+            FROM registration_codes WHERE email = ? AND verification_id = ?
+            """,
+            (email, student.verification_id),
+        ).fetchone()
+        if not verification or verification["expires_at"] <= int(time()):
+            raise HTTPException(400, "This code expired or was replaced. Request a new code.")
+        if verification["failed_attempts"] >= MAX_ATTEMPTS:
+            raise HTTPException(429, "Too many incorrect attempts. Request a new code.")
+        digest = code_digest(secret, email, student.verification_id, student.email_code)
+        if not hmac.compare_digest(verification["code_digest"], digest):
+            connection.execute(
+                "UPDATE registration_codes SET failed_attempts = failed_attempts + 1 WHERE email = ?",
+                (email,),
             )
-        )
+            connection.commit()
+            raise HTTPException(400, "Incorrect verification code.")
 
-        connection.commit()
+        try:
+            connection.execute(
+                """
+                INSERT INTO students (
+                    full_name, usn, email, phone, branch, semester, section, password_hash
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    student.full_name,
+                    student.usn.upper(),
+                    email,
+                    # Existing databases require values for optional profile columns.
+                    student.phone or "",
+                    student.branch or "",
+                    student.semester or 0,
+                    (student.section or "").strip(),
+                    hash_password(student.password),
+                ),
+            )
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "USN or email is already registered")
+        connection.execute("DELETE FROM registration_codes WHERE email = ?", (email,))
 
-        return {
-            "message": "Registration successful",
-            "usn": student.usn.strip().upper()
-        }
-
-    except sqlite3.IntegrityError:
-        raise HTTPException(
-            status_code=409,
-            detail="USN or email is already registered"
-        )
-
-    finally:
-        connection.close()
+    return {"message": "Registration successful", "usn": student.usn.upper()}
 
 
 # STUDENT LOGIN
@@ -118,7 +193,7 @@ def login_student(credentials: StudentLogin):
             detail="Invalid USN or password"
         )
 
-    token = create_access_token(student["usn"])
+    token = create_access_token(student["id"])
 
     return {
         "message": "Login successful",
@@ -128,9 +203,9 @@ def login_student(credentials: StudentLogin):
             "full_name": student["full_name"],
             "usn": student["usn"],
             "email": student["email"],
-            "branch": student["branch"],
-            "semester": student["semester"],
-            "section": student["section"]
+            "branch": student["branch"] or None,
+            "semester": student["semester"] or None,
+            "section": student["section"] or None
         }
     }
 
@@ -141,9 +216,9 @@ def get_current_student(
 ):
     token = credentials.credentials
 
-    usn = verify_access_token(token)
+    student_id = verify_access_token(token)
 
-    if not usn:
+    if not student_id:
         raise HTTPException(
             status_code=401,
             detail="Invalid or expired token"
@@ -154,12 +229,15 @@ def get_current_student(
     try:
         student = connection.execute(
             """
-            SELECT full_name, usn, email, phone,
-                   branch, semester, section
+            SELECT full_name, usn, email,
+                   NULLIF(phone, '') AS phone,
+                   NULLIF(branch, '') AS branch,
+                   NULLIF(semester, 0) AS semester,
+                   NULLIF(section, '') AS section
             FROM students
-            WHERE usn = ? COLLATE NOCASE
+            WHERE id = ?
             """,
-            (usn,)
+            (student_id,)
         ).fetchone()
 
     finally:

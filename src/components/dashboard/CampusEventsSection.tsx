@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, MapPin, Users, ArrowUpRight } from 'lucide-react';
 import { CampusEvent } from '../../types';
-import { SAMPLE_EVENTS } from '../../data/sampleData';
+import { CAMPUS_EVENTS } from '../../data/campusData';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { EventDetailModal } from '../events/EventDetailModal';
@@ -53,7 +53,10 @@ export const CampusEventsSection: React.FC = () => {
 
       {/* Events Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {SAMPLE_EVENTS.slice(0, 4).map((event) => (
+        {CAMPUS_EVENTS.length === 0 && (
+          <p className="col-span-full rounded-xl border border-[#EDE4D4] bg-white p-4 text-xs text-[#172B3A]/70">No events posted yet.</p>
+        )}
+        {CAMPUS_EVENTS.slice(0, 4).map((event) => (
           <div
             key={event.id}
             onClick={() => setSelectedEvent(event)}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
 import { CampusService, ServiceCategory } from '../../types';
 import { Button } from '../common/Button';
-import { CURRENT_USER } from '../../data/sampleData';
+import { useAuth } from '../../context/AuthContext';
 import { ShieldCheck, Plus } from 'lucide-react';
 
 interface CreateServiceModalProps {
@@ -16,28 +16,29 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
   onClose,
   onAddService,
 }) => {
+  const { student } = useAuth();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ServiceCategory>('Tutoring');
-  const [price, setPrice] = useState('₹400');
+  const [price, setPrice] = useState('');
   const [priceModel, setPriceModel] = useState<'Per Hour' | 'Per Project' | 'Per Session'>('Per Hour');
   const [description, setDescription] = useState('');
-  const [turnaround, setTurnaround] = useState('Available weekday evenings');
+  const [turnaround, setTurnaround] = useState('');
   const [tagsInput, setTagsInput] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!student) return;
     const newService: CampusService = {
       id: `srv-${Date.now()}`,
       title,
       category,
       provider: {
-        id: CURRENT_USER.id,
-        name: CURRENT_USER.name,
-        department: 'CSE',
-        semester: CURRENT_USER.semester,
-        avatar: CURRENT_USER.avatar,
-        rating: 5.0,
-        completedCount: 1,
+        id: student.usn,
+        name: student.full_name,
+        department: student.branch || '',
+        semester: student.semester?.toString() || '',
+        rating: null,
+        completedCount: 0,
       },
       priceDisplay: price.startsWith('₹') ? price : `₹${price}`,
       priceModel,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SAMPLE_STUDENTS } from '../../data/sampleData';
+import { CAMPUS_STUDENTS } from '../../data/campusData';
 import { StudentProfile } from '../../types';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
@@ -40,7 +40,10 @@ export const ConnectPeopleSection: React.FC = () => {
 
       {/* Grid of Student Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {SAMPLE_STUDENTS.slice(0, 3).map((student) => (
+        {CAMPUS_STUDENTS.length === 0 && (
+          <p className="col-span-full rounded-xl border border-[#EDE4D4] bg-white p-4 text-xs text-[#172B3A]/70">No public student profiles yet.</p>
+        )}
+        {CAMPUS_STUDENTS.slice(0, 3).map((student) => (
           <div
             key={student.id}
             onClick={() => setSelectedStudent(student)}

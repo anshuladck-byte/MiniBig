@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SAMPLE_EVENTS, SAMPLE_ANNOUNCEMENTS } from '../data/sampleData';
+import { CAMPUS_EVENTS, CAMPUS_ANNOUNCEMENTS } from '../data/campusData';
 import { CampusEvent, CampusAnnouncement } from '../types';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
@@ -26,7 +26,7 @@ export const CampusFeedPage: React.FC = () => {
   const categories = ['All', 'Workshop', 'Hackathon', 'Clubs', 'Academic', 'Opportunities', 'Resources'];
 
   // Filter events
-  const filteredEvents = SAMPLE_EVENTS.filter((e) => {
+  const filteredEvents = CAMPUS_EVENTS.filter((e) => {
     const matchesSearch =
       e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       e.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -38,7 +38,7 @@ export const CampusFeedPage: React.FC = () => {
   });
 
   // Filter announcements
-  const filteredAnnouncements = SAMPLE_ANNOUNCEMENTS.filter((a) => {
+  const filteredAnnouncements = CAMPUS_ANNOUNCEMENTS.filter((a) => {
     const matchesSearch =
       a.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       a.summary.toLowerCase().includes(searchQuery.toLowerCase());
@@ -63,7 +63,7 @@ export const CampusFeedPage: React.FC = () => {
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-[#172B3A]/75 max-w-xl leading-relaxed">
-              Real-time directory of workshops, student club activities, hackathons, and campus notices. Searchable and categorized with transparent attribution.
+              Browse campus events, workshops, and notices.
             </p>
           </div>
 
@@ -160,7 +160,7 @@ export const CampusFeedPage: React.FC = () => {
 
             {filteredEvents.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-xl border border-[#EDE4D4] text-xs text-[#172B3A]/60">
-                No events matching "{searchQuery}" in category "{selectedCategory}".
+                {CAMPUS_EVENTS.length === 0 ? "No events posted yet." : "No events match your filters."}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -230,7 +230,7 @@ export const CampusFeedPage: React.FC = () => {
 
             {filteredAnnouncements.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-xl border border-[#EDE4D4] text-xs text-[#172B3A]/60">
-                No announcements matching "{searchQuery}" in category "{selectedCategory}".
+                {CAMPUS_ANNOUNCEMENTS.length === 0 ? "No notices posted yet." : "No notices match your filters."}
               </div>
             ) : (
               <div className="space-y-3">

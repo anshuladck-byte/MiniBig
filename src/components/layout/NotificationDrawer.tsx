@@ -146,10 +146,6 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
             )}
           </div>
 
-          {/* Footer note */}
-          <div className="p-3 bg-[#FAF8F2] border-t border-[#EDE4D4] text-center text-[11px] text-[#172B3A]/60">
-            Campus notification prototype • Sample activity stream
-          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, X, Calendar, User, Briefcase, FileText, ArrowRight } from 'lucide-react';
-import { SAMPLE_EVENTS, SAMPLE_STUDENTS, SAMPLE_SERVICES, SAMPLE_ANNOUNCEMENTS } from '../../data/sampleData';
+import { CAMPUS_EVENTS, CAMPUS_STUDENTS, CAMPUS_SERVICES, CAMPUS_ANNOUNCEMENTS } from '../../data/campusData';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '../common/Badge';
 
@@ -41,34 +41,34 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const q = query.toLowerCase().trim();
 
   const matchedEvents = q
-    ? SAMPLE_EVENTS.filter(
+    ? CAMPUS_EVENTS.filter(
         (e) =>
           e.title.toLowerCase().includes(q) ||
           e.tags.some((t) => t.toLowerCase().includes(q)) ||
           e.organizer.toLowerCase().includes(q)
       )
-    : SAMPLE_EVENTS.slice(0, 2);
+    : CAMPUS_EVENTS.slice(0, 2);
 
   const matchedStudents = q
-    ? SAMPLE_STUDENTS.filter(
+    ? CAMPUS_STUDENTS.filter(
         (s) =>
           s.name.toLowerCase().includes(q) ||
           s.skills.some((sk) => sk.toLowerCase().includes(q)) ||
           s.department.toLowerCase().includes(q)
       )
-    : SAMPLE_STUDENTS.slice(0, 2);
+    : CAMPUS_STUDENTS.slice(0, 2);
 
   const matchedServices = q
-    ? SAMPLE_SERVICES.filter(
+    ? CAMPUS_SERVICES.filter(
         (srv) =>
           srv.title.toLowerCase().includes(q) ||
           srv.category.toLowerCase().includes(q) ||
           srv.tags.some((t) => t.toLowerCase().includes(q))
       )
-    : SAMPLE_SERVICES.slice(0, 2);
+    : CAMPUS_SERVICES.slice(0, 2);
 
   const matchedAnnouncements = q
-    ? SAMPLE_ANNOUNCEMENTS.filter(
+    ? CAMPUS_ANNOUNCEMENTS.filter(
         (a) =>
           a.title.toLowerCase().includes(q) ||
           a.category.toLowerCase().includes(q)
@@ -121,7 +121,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <div className="max-h-[60vh] overflow-y-auto p-4 space-y-5">
           {totalResults === 0 && (
             <div className="py-8 text-center text-[#172B3A]/60">
-              <p className="text-sm font-semibold">No results found for "{query}"</p>
+              <p className="text-sm font-semibold">{query.trim() ? 'No results found for "' + query + '"' : 'No campus listings to search yet.'}</p>
               <p className="text-xs mt-1">
                 Try searching for "React", "Workshop", "Tutoring", "Figma", or "Scholarship"
               </p>
@@ -284,7 +284,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
         {/* Footer shortcuts note */}
         <div className="px-4 py-2.5 bg-[#FAF8F2] border-t border-[#EDE4D4] flex items-center justify-between text-[11px] text-[#172B3A]/60">
-          <span>Search filters active sample data</span>
           <span className="flex items-center gap-1">
             <kbd className="px-1.5 py-0.5 bg-white border border-[#EDE4D4] rounded">↑↓</kbd> to navigate,
             <kbd className="px-1.5 py-0.5 bg-white border border-[#EDE4D4] rounded ml-1">ESC</kbd> to close

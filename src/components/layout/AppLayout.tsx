@@ -4,14 +4,14 @@ import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
 import { NotificationDrawer } from './NotificationDrawer';
 import { SearchModal } from '../common/SearchModal';
-import { SAMPLE_NOTIFICATIONS } from '../../data/sampleData';
+import type { NotificationItem } from '../../types';
 
 export const AppLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [notifications, setNotifications] = useState(SAMPLE_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 

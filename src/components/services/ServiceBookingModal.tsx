@@ -39,24 +39,20 @@ export const ServiceBookingModal: React.FC<ServiceBookingModalProps> = ({
       isOpen={isOpen}
       onClose={handleReset}
       title={service.title}
-      subtitle={`Offered by ${service.provider.name} (${service.provider.department})`}
+      subtitle={`Offered by ${service.provider.name}`}
       maxWidth="lg"
     >
       <div className="space-y-5">
         {/* Provider Brief */}
         <div className="flex items-center justify-between p-3.5 bg-[#FAF8F2] rounded-xl border border-[#EDE4D4]">
           <div className="flex items-center gap-3">
-            <img
-              src={service.provider.avatar}
-              alt={service.provider.name}
-              className="w-11 h-11 rounded-full object-cover ring-1 ring-[#347653]/40"
-            />
+            <div aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full bg-[#EAF3ED] text-[#235037] grid place-items-center text-sm font-semibold">{service.provider.name.charAt(0).toUpperCase()}</div>
             <div>
               <p className="text-sm font-bold text-[#101311]">{service.provider.name}</p>
               <div className="flex items-center gap-1.5 text-xs text-[#172B3A]/70">
                 <span className="flex items-center gap-0.5 text-amber-600 font-semibold">
                   <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                  {service.provider.rating}
+                  {service.provider.rating ?? 'Unrated'}
                 </span>
                 <span>•</span>
                 <span>{service.provider.completedCount} peer sessions</span>
@@ -102,9 +98,9 @@ export const ServiceBookingModal: React.FC<ServiceBookingModalProps> = ({
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#101311]">Request Sent to {service.provider.name}</h4>
+              <h4 className="text-sm font-bold text-[#101311]">Inquiry prepared</h4>
               <p className="text-xs text-[#172B3A]/75 mt-1 max-w-sm mx-auto leading-relaxed">
-                Your service inquiry has been logged in demo state. Once accepted by the peer provider, you will receive a chat notification.
+                This inquiry is only visible here. Delivery to the provider is unavailable.
               </p>
             </div>
             <Button variant="primary" size="sm" onClick={handleReset}>

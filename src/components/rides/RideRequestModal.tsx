@@ -86,9 +86,9 @@ export const RideRequestModal: React.FC<RideRequestModalProps> = ({
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#101311]">Request Sent to Driver</h4>
+              <h4 className="text-sm font-bold text-[#101311]">Ride request prepared</h4>
               <p className="text-xs text-[#172B3A]/70 mt-1 max-w-xs mx-auto">
-                {ride.driver.name} has been notified. You can coordinate final gate pickup via campus notifications.
+                This request is only visible here. Delivery to the driver is unavailable.
               </p>
             </div>
             <Button variant="primary" size="sm" onClick={handleReset}>

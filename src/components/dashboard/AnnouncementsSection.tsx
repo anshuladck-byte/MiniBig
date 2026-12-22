@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SAMPLE_ANNOUNCEMENTS } from '../../data/sampleData';
+import { CAMPUS_ANNOUNCEMENTS } from '../../data/campusData';
 import { AnnouncementCategory, CampusAnnouncement } from '../../types';
 import { Badge, BadgeVariant } from '../common/Badge';
 import { ShieldCheck, Pin, ArrowRight, ExternalLink } from 'lucide-react';
@@ -13,8 +13,8 @@ export const AnnouncementsSection: React.FC = () => {
   const categories = ['All', 'Campus', 'Clubs', 'Opportunities', 'Academic', 'Resources'];
 
   const filteredAnnouncements = activeCategory === 'All'
-    ? SAMPLE_ANNOUNCEMENTS
-    : SAMPLE_ANNOUNCEMENTS.filter((a) => a.category === activeCategory);
+    ? CAMPUS_ANNOUNCEMENTS
+    : CAMPUS_ANNOUNCEMENTS.filter((a) => a.category === activeCategory);
 
   const getSourceBadgeVariant = (isOfficial: boolean, badgeLabel: string): BadgeVariant => {
     if (isOfficial) return 'mist';
@@ -71,6 +71,9 @@ export const AnnouncementsSection: React.FC = () => {
 
       {/* Announcements List */}
       <div className="divide-y divide-[#EDE4D4]/60">
+        {filteredAnnouncements.length === 0 && (
+          <p className="col-span-full rounded-xl border border-[#EDE4D4] bg-white p-4 text-xs text-[#172B3A]/70">No notices in this category yet.</p>
+        )}
         {filteredAnnouncements.map((item: CampusAnnouncement) => (
           <div
             key={item.id}

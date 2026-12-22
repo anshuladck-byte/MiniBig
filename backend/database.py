@@ -29,5 +29,25 @@ def initialize_database():
         )
     """)
 
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS registration_codes (
+            email TEXT PRIMARY KEY,
+            verification_id TEXT NOT NULL,
+            code_digest TEXT NOT NULL,
+            expires_at INTEGER NOT NULL,
+            failed_attempts INTEGER NOT NULL DEFAULT 0
+        )
+    """)
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS registration_email_sends (
+            sender_digest TEXT NOT NULL,
+            sent_at INTEGER NOT NULL
+        )
+    """)
+    connection.execute("""
+        CREATE INDEX IF NOT EXISTS registration_email_sends_time
+        ON registration_email_sends (sent_at)
+    """)
+
     connection.commit()
     connection.close()

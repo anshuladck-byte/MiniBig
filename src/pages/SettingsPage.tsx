@@ -44,9 +44,6 @@ export const SettingsPage: React.FC = () => {
           <h1 className="text-xl sm:text-2xl font-extrabold text-[#101311] tracking-tight">
             Settings & Preferences
           </h1>
-          <Badge variant="mist" size="sm">
-            Prototype Config
-          </Badge>
         </div>
         <p className="text-xs sm:text-sm text-[#172B3A]/75 max-w-xl leading-relaxed">
           Manage your notification feeds, privacy controls, and preview the centralized Campus design system tokens.

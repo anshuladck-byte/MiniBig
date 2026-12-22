@@ -26,26 +26,42 @@ Typography is powered by **Plus Jakarta Sans** for a crisp, confident, modern te
 
 ## 🚀 Running the Project
 
-1. **Install dependencies** (already installed in workspace):
-   ```bash
-   npm install
-   ```
+Install Git, Node.js 24, and Python 3.14. After cloning the repository, run these commands from the project folder in Windows PowerShell.
 
-2. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:5173](http://localhost:5173) in your browser.
+```powershell
+npm.cmd ci
+py -3.14 -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\Start-MiniBig.bat
+```
 
-3. **Build for production**:
-   ```bash
-   npm run build
-   ```
+If Python 3.14 is available as `python` and the `py` launcher is missing, use `python -m venv backend/.venv`. Open [http://localhost:5173](http://localhost:5173). The backend creates a local SQLite database on first launch. Use `npm.cmd run build` to check the production frontend build.
 
-4. **Preview the production build**:
-   ```bash
-   npm run preview
-   ```
+### Working together
+
+Use the GitHub repository as the shared copy of the code. Pull the latest `master` before starting a task, create a branch for that task, and push your commits to that branch. Open a pull request so your teammate can review the changes before merging them into `master`. Each developer runs MiniBig with a separate local database and email credentials. Use fictional student data in any shared example files.
+
+## Registration email
+
+Registration requires a six-digit code sent to the student's email address. The code is valid for 10 minutes, and students can request a new code after one minute.
+
+On Windows, configure a local Gmail sender by running the command below. It prompts for the Gmail address and Google App Password. After setup, restart MiniBig with `Start-MiniBig.bat`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start-MiniBigBackend.ps1 -ConfigureGmail
+```
+
+To configure a sender through environment variables, set these values before running Uvicorn or launching `Start-MiniBig.bat`.
+
+| Variable | Value |
+| --- | --- |
+| `EMAIL_OTP_SECRET` | A stable secret of at least 32 bytes. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
+| `SMTP_HOST` | Your email provider's SMTP server. |
+| `SMTP_PORT` | Defaults to `587` for STARTTLS. Use `465` for implicit TLS. |
+| `SMTP_FROM` | An email address authorized by your provider to send mail. |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | The provider's SMTP credentials. Omit both for a relay that accepts your connection without credentials. |
+
+Keep these settings in backend environment variables or your host's secret manager. Restart the backend after changing them.
 
 ---
 

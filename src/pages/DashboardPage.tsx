@@ -48,7 +48,7 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
             <p className="text-xs text-[#172B3A]/80 leading-relaxed">
-              Need tutoring in DSA, a UX review on your hackathon prototype, or presentation polish? Peer offerings start from ₹350/hr.
+              Browse tutoring and other services offered by students.
             </p>
             <div className="pt-2 border-t border-[#EDE4D4]/60 flex items-center justify-between">
               <span className="text-[11px] font-semibold text-[#347653] flex items-center gap-1">
@@ -85,7 +85,6 @@ export const DashboardPage: React.FC = () => {
               Share fuel costs and skip crowded peak transit. Connect with fellow students commuting along your metro route.
             </p>
             <div className="pt-2 border-t border-[#213D52] flex items-center justify-between">
-              <span className="text-xs text-[#DDE9D9] font-medium">3 active routes today</span>
               <Button
                 variant="subtle"
                 size="sm"

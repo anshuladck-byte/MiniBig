@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SAMPLE_RESOURCES, SAMPLE_DEADLINES } from '../data/sampleData';
+import { CAMPUS_RESOURCES } from '../data/campusData';
 import { CampusResource, ResourceCategory } from '../types';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
@@ -8,8 +8,6 @@ import {
   Search,
   ExternalLink,
   ShieldCheck,
-  Calendar,
-  AlertCircle,
   FileText,
   CheckCircle2,
   GraduationCap,
@@ -22,7 +20,7 @@ export const ResourcesPage: React.FC = () => {
 
   const categories = ['All', 'Scholarships', 'Library', 'Academic Guidance', 'Forms & Support'];
 
-  const filteredResources = SAMPLE_RESOURCES.filter((res) => {
+  const filteredResources = CAMPUS_RESOURCES.filter((res) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       res.title.toLowerCase().includes(q) ||
@@ -50,7 +48,7 @@ export const ResourcesPage: React.FC = () => {
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-[#172B3A]/75 max-w-xl leading-relaxed">
-              Curated student guidance directory for national scholarship portals, remote digital library proxies, research formatting templates, and peer support.
+              Browse scholarship, library, and academic resources.
             </p>
           </div>
 
@@ -58,14 +56,6 @@ export const ResourcesPage: React.FC = () => {
             <ShieldCheck className="w-4 h-4 text-[#347653] shrink-0" />
             <span>Public & Peer Guidance • Independent Directory</span>
           </div>
-        </div>
-
-        {/* Clear Institutional Disclaimer */}
-        <div className="mt-5 p-3.5 bg-[#FAF8F2] rounded-xl border border-[#EDE4D4] flex items-start gap-2.5 text-xs text-[#172B3A]/80">
-          <AlertCircle className="w-4 h-4 text-[#524430] shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            <strong>Demonstration Notice:</strong> Campus acts strictly as an informational navigator and reference directory. The platform does not alter, store, or process official college registrar, financial, or academic records. Always verify deadlines on authorized university portals.
-          </p>
         </div>
 
         {/* Search & Categories */}
@@ -100,30 +90,13 @@ export const ResourcesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Deadlines Timeline Reminder Bar */}
-      <div className="bg-[#FAF8F2] rounded-xl border border-[#EDE4D4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Calendar className="w-4 h-4 text-[#347653]" />
-          <div>
-            <h4 className="text-xs font-bold text-[#101311]">Key Opportunity Deadlines</h4>
-            <p className="text-[11px] text-[#172B3A]/60">Application windows closing in November 2026</p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {SAMPLE_DEADLINES.slice(0, 2).map((dl) => (
-            <span
-              key={dl.id}
-              className="text-[11px] font-semibold bg-white border border-[#EDE4D4] px-2.5 py-1 rounded-lg text-[#101311]"
-            >
-              {dl.title}: <strong>{dl.date}</strong> ({dl.daysRemaining}d left)
-            </span>
-          ))}
-        </div>
-      </div>
-
       {/* Resources Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {filteredResources.length === 0 && (
+          <p className="md:col-span-2 rounded-xl border border-[#EDE4D4] bg-white p-6 text-sm text-[#172B3A]/70">
+            {CAMPUS_RESOURCES.length === 0 ? 'No resources posted yet.' : 'No resources match your filters.'}
+          </p>
+        )}
         {filteredResources.map((res: CampusResource) => (
           <div
             key={res.id}
@@ -196,25 +169,13 @@ export const ResourcesPage: React.FC = () => {
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-3 border-t border-[#EDE4D4]/60 flex items-center justify-between">
-              <span className="text-[10px] text-[#172B3A]/60 italic max-w-xs truncate">
-                {res.sampleDisclaimer}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  if (res.officialPortalUrl) {
-                    window.open(res.officialPortalUrl, '_blank');
-                  } else {
-                    alert(`Official guidance packet for "${res.title}" will open via student support.`);
-                  }
-                }}
-                iconRight={<ExternalLink className="w-3.5 h-3.5" />}
-              >
-                Access Portal
-              </Button>
-            </div>
+            {res.officialPortalUrl && (
+              <div className="pt-3 border-t border-[#EDE4D4]/60">
+                <a href={res.officialPortalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold text-[#347653] hover:underline">
+                  Access Portal <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            )}
           </div>
         ))}
       </div>

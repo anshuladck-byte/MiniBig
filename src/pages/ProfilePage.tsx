@@ -1,27 +1,29 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
-import { CURRENT_USER } from '../data/sampleData';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
 import {
-  User,
   GraduationCap,
   Sparkles,
   FolderGit2,
   Briefcase,
   Edit3,
-  ShieldCheck,
   CheckCircle2,
   Plus,
   X,
-  ExternalLink,
 } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
   const { student, loading } = useAuth();
-  const [profile, setProfile] = React.useState<StudentProfile>(CURRENT_USER);
+  const [profile, setProfile] = useState({
+    name: '', headline: '', bio: '', department: '', semester: '', lookingFor: '',
+    skills: [] as string[],
+  });
+  const displayName = profile.name || student?.full_name || 'Student';
+  const department = profile.department || student?.branch || '';
+  const semester = profile.semester || student?.semester?.toString() || '';
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [saveSuccessNotice, setSaveSuccessNotice] = useState(false);
 
@@ -36,11 +38,11 @@ export const ProfilePage: React.FC = () => {
   const [editLookingFor, setEditLookingFor] = useState(profile.lookingFor || '');
 
   const handleOpenEdit = () => {
-    setEditName(profile.name);
+    setEditName(displayName);
     setEditHeadline(profile.headline);
     setEditBio(profile.bio);
-    setEditDepartment(profile.department);
-    setEditSemester(profile.semester);
+    setEditDepartment(department);
+    setEditSemester(semester);
     setEditSkills(profile.skills);
     setEditLookingFor(profile.lookingFor || '');
     setEditModalOpen(true);
@@ -79,42 +81,31 @@ export const ProfilePage: React.FC = () => {
       {saveSuccessNotice && (
         <div className="p-3 bg-[#EAF3ED] border border-[#C6E2D0] rounded-xl text-xs text-[#235037] flex items-center gap-2 animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-[#347653] shrink-0" />
-          <span>Profile changes updated successfully in local state!</span>
+          <span>Profile updated for this visit.</span>
         </div>
       )}
 
       {/* Main Profile Header Card */}
       <div className="bg-white rounded-2xl border border-[#EDE4D4] overflow-hidden shadow-subtle">
         {/* Deep Navy Decorative Banner */}
-        <div className="h-32 bg-[#172B3A] relative">
-          <div className="absolute top-4 right-4 flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-[#DDE9D9] bg-[#213D52] px-2.5 py-1 rounded-full border border-[#2C4A61] flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#347653]" />
-              Verified College ID
-            </span>
-          </div>
-        </div>
+        <div className="h-32 bg-[#172B3A]" />
 
         {/* Profile Details Container */}
         <div className="p-6 pt-0 relative">
           <div className="flex flex-col sm:flex-row items-start justify-between gap-4 -mt-12 mb-4">
             <div className="flex items-end gap-4">
-              <img
-                src={profile.avatar}
-                alt={loading ? 'Loading...' : student?.full_name || 'Student'}
-                className="w-24 h-24 rounded-2xl object-cover ring-4 ring-white shadow-card bg-white"
-              />
+              <div aria-hidden="true" className="w-24 h-24 rounded-2xl bg-[#EAF3ED] ring-4 ring-white shadow-card grid place-items-center text-2xl font-bold text-[#235037]">
+                {displayName.charAt(0).toUpperCase()}
+              </div>
               <div className="mb-1">
                 <div className="flex items-center gap-2">
                   <h1 className="text-xl sm:text-2xl font-extrabold text-[#101311] tracking-tight">
-                    {loading ? 'Loading...' : student?.full_name || 'Student'}
+                    {displayName}
                   </h1>
-                  <Badge variant="green" size="sm">
-                    {student?.semester || 'Semester not available'}
-                  </Badge>
+                  {semester && <Badge variant="green" size="sm">Semester {semester}</Badge>}
                 </div>
                 <p className="text-xs sm:text-sm font-semibold text-[#347653]">
-                  {student?.branch || ''}
+                  {department}
                 </p>
               </div>
             </div>
@@ -202,6 +193,7 @@ export const ProfilePage: React.FC = () => {
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
+              {profile.skills.length === 0 && <p className="text-xs text-[#172B3A]/70">No skills added yet.</p>}
               {profile.skills.map((skill) => (
                 <Badge key={skill} variant="sage" size="sm">
                   {skill}
@@ -210,36 +202,12 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Interests */}
-          <div className="bg-white rounded-xl border border-[#EDE4D4] p-5 shadow-subtle space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#172B3A]/70">
-              Interests & Domains
+          <section className="bg-white rounded-xl border border-[#EDE4D4] p-5 shadow-subtle space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#172B3A]/70 flex items-center gap-1.5">
+              <Briefcase className="w-3.5 h-3.5 text-[#347653]" /> Offered Services
             </h3>
-            <div className="flex flex-wrap gap-1.5">
-              {profile.interests.map((interest) => (
-                <Badge key={interest} variant="sand" size="sm">
-                  {interest}
-                </Badge>
-              ))}
-            </div>
-          </div>
-
-          {/* Active Services Showcase */}
-          <div className="bg-white rounded-xl border border-[#EDE4D4] p-5 shadow-subtle space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#172B3A]/70 flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5 text-[#347653]" />
-                Offered Services
-              </h3>
-              <span className="text-[10px] font-bold text-[#347653] bg-[#EAF3ED] px-1.5 py-0.5 rounded">
-                Active
-              </span>
-            </div>
-            <div className="p-3 bg-[#FAF8F2] rounded-lg border border-[#EDE4D4]/80 text-xs">
-              <p className="font-bold text-[#101311]">Frontend React & Tailwind Code Review</p>
-              <p className="text-[#172B3A]/70 text-[11px] mt-0.5">₹400 / Per Hour • 12 sessions completed</p>
-            </div>
-          </div>
+            <p className="text-xs text-[#172B3A]/70">No services listed on this profile.</p>
+          </section>
         </div>
 
         {/* Right Column: Projects & Experience (2/3) */}
@@ -250,39 +218,8 @@ export const ProfilePage: React.FC = () => {
                 <FolderGit2 className="w-4 h-4 text-[#347653]" />
                 <span>Featured Engineering Projects & Prototypes</span>
               </h3>
-              <span className="text-xs text-[#172B3A]/60">
-                {profile.projects.length} showcased
-              </span>
             </div>
-
-            <div className="space-y-4">
-              {profile.projects.map((proj, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 bg-[#FAF8F2] rounded-xl border border-[#EDE4D4]/80 space-y-2 hover:border-[#347653]/40 transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-[#101311]">{proj.title}</h4>
-                    <span className="text-xs font-semibold text-[#347653] bg-[#EAF3ED] px-2 py-0.5 rounded">
-                      {proj.role}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#172B3A]/80 leading-relaxed">
-                    {proj.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {proj.tags.map((t) => (
-                      <span
-                        key={t}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-[#172B3A]/75 border border-[#EDE4D4]"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <p className="text-xs text-[#172B3A]/70">No projects added yet.</p>
           </div>
         </div>
       </div>
@@ -292,7 +229,6 @@ export const ProfilePage: React.FC = () => {
         isOpen={editModalOpen}
         onClose={() => setEditModalOpen(false)}
         title="Edit Student Profile"
-        subtitle="Manage your public information in this frontend prototype"
         maxWidth="lg"
       >
         <form onSubmit={handleSaveProfile} className="space-y-4 text-xs text-[#101311]">
@@ -311,7 +247,6 @@ export const ProfilePage: React.FC = () => {
               <label className="block font-bold mb-1">Semester</label>
               <input
                 type="text"
-                required
                 value={editSemester}
                 onChange={(e) => setEditSemester(e.target.value)}
                 className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
@@ -323,7 +258,6 @@ export const ProfilePage: React.FC = () => {
             <label className="block font-bold mb-1">Department</label>
             <input
               type="text"
-              required
               value={editDepartment}
               onChange={(e) => setEditDepartment(e.target.value)}
               className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
@@ -334,7 +268,6 @@ export const ProfilePage: React.FC = () => {
             <label className="block font-bold mb-1">Headline</label>
             <input
               type="text"
-              required
               value={editHeadline}
               onChange={(e) => setEditHeadline(e.target.value)}
               className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653]"
@@ -345,7 +278,6 @@ export const ProfilePage: React.FC = () => {
             <label className="block font-bold mb-1">Bio</label>
             <textarea
               rows={3}
-              required
               value={editBio}
               onChange={(e) => setEditBio(e.target.value)}
               className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] resize-none"

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { SAMPLE_RIDES } from '../data/sampleData';
 import { CampusRide } from '../types';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
@@ -18,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export const RidesPage: React.FC = () => {
-  const [rides, setRides] = useState<CampusRide[]>(SAMPLE_RIDES);
+  const [rides, setRides] = useState<CampusRide[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRide, setSelectedRide] = useState<CampusRide | null>(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -65,7 +64,7 @@ export const RidesPage: React.FC = () => {
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-[#172B3A]/75 max-w-xl leading-relaxed">
-              Coordinate sustainable, cost-shared daily commutes between major transit hubs, metro stations, and college gates. Verified student peers only.
+              Coordinate sustainable, cost-shared daily commutes between major transit hubs, metro stations, and college gates. For campus students.
             </p>
           </div>
 
@@ -124,7 +123,7 @@ export const RidesPage: React.FC = () => {
 
         {filteredRides.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-xl border border-[#EDE4D4] text-xs text-[#172B3A]/60">
-            No active rides matching your search. Be the first to offer a ride from this area!
+            {rides.length === 0 ? "No rides posted yet." : "No rides match your search."}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -138,11 +137,7 @@ export const RidesPage: React.FC = () => {
                   {/* Driver Header */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5">
-                      <img
-                        src={ride.driver.avatar}
-                        alt={ride.driver.name}
-                        className="w-9 h-9 rounded-full object-cover ring-1 ring-[#347653]/30"
-                      />
+                      <div aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full bg-[#EAF3ED] text-[#235037] grid place-items-center text-sm font-semibold">{ride.driver.name.charAt(0).toUpperCase()}</div>
                       <div>
                         <div className="flex items-center gap-1">
                           <h4 className="text-xs font-bold text-[#101311] leading-none">
@@ -151,7 +146,7 @@ export const RidesPage: React.FC = () => {
                           <ShieldCheck className="w-3 h-3 text-[#347653]" />
                         </div>
                         <p className="text-[10px] text-[#172B3A]/60 mt-0.5">
-                          {ride.driver.department} • {ride.driver.ridesGiven} shared rides
+                          {ride.driver.department && <>{ride.driver.department} • </>}{ride.driver.ridesGiven} shared rides
                         </p>
                       </div>
                     </div>

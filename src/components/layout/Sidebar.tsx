@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { CURRENT_USER } from '../../data/sampleData';
+import { useAuth } from '../../context/AuthContext';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -28,6 +28,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   onCloseMobile,
 }) => {
+  const { student } = useAuth();
   const navItems = [
     { name: 'Home', path: '/', icon: Home },
     { name: 'Campus Feed', path: '/feed', icon: Compass, badge: 'New' },
@@ -149,21 +150,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={onCloseMobile}
           className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#213D52] transition-colors group"
         >
-          <div className="relative shrink-0">
-            <img
-              src={CURRENT_USER.avatar}
-              alt={CURRENT_USER.name}
-              className="w-9 h-9 rounded-full object-cover border border-[#347653]"
-            />
-            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#347653] border-2 border-[#172B3A] rounded-full" />
+          <div aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full bg-[#213D52] flex items-center justify-center font-bold">
+            {student?.full_name.charAt(0).toUpperCase()}
           </div>
           {!collapsed && (
             <div className="overflow-hidden flex-1 text-left">
               <p className="text-sm font-semibold text-white truncate leading-none">
-                {CURRENT_USER.name}
+                {student?.full_name || 'Student'}
               </p>
               <p className="text-xs text-[#E2E9E8]/70 truncate mt-1">
-                {CURRENT_USER.department.split('&')[0]} • {CURRENT_USER.semester}
+                {student?.usn}
               </p>
             </div>
           )}

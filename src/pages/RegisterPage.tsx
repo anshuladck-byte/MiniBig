@@ -1,6 +1,7 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import api from '../lib/api';
 import { ArrowRight, GraduationCap } from 'lucide-react';
 
@@ -8,60 +9,93 @@ export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    full_name: '',
     usn: '',
+    full_name: '',
     email: '',
-    phone: '',
-    branch: '',
-    semester: '',
-    section: '',
     password: '',
-    confirmPassword: '',
   });
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [verificationId, setVerificationId] = useState('');
+  const [code, setCode] = useState('');
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  const resendSeconds = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  useEffect(() => {
+    if (!resendAt || resendAt <= Date.now()) return;
+    const timer = window.setInterval(() => {
+      const currentTime = Date.now();
+      setNow(currentTime);
+      if (currentTime >= resendAt) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendAt]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    if (e.target.name === 'email') {
+      setVerificationId('');
+      setCode('');
+      setResendAt(0);
+      setError('');
+    }
+  };
+
+  const showError = (err: unknown, fallback: string) => {
+    const detail = isAxiosError<{ detail?: string | { msg: string }[] }>(err)
+      ? err.response?.data?.detail
+      : undefined;
+    setError((typeof detail === 'string' ? detail : detail?.[0]?.msg) || fallback);
+  };
+
+  const sendCode = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const { data } = await api.post<{ verification_id: string; resend_after: number }>(
+        '/register/email-code',
+        { email: form.email.trim().toLowerCase() },
+      );
+      const sentAt = Date.now();
+      setVerificationId(data.verification_id);
+      setCode('');
+      setNow(sentAt);
+      setResendAt(sentAt + data.resend_after * 1000);
+    } catch (err) {
+      showError(err, 'Could not send the verification code. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!verificationId) {
+      await sendCode();
+      return;
+    }
     setError('');
-
-    if (form.password !== form.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-
-    if (form.password.length < 8) {
-      setError('Password must contain at least 8 characters.');
-      return;
-    }
 
     setLoading(true);
 
     try {
-      const { confirmPassword, ...studentData } = form;
-
       await api.post('/register', {
-        ...studentData,
-        usn: studentData.usn.trim().toUpperCase(),
-        email: studentData.email.trim().toLowerCase(),
-        semester: Number(studentData.semester),
+        usn: form.usn.trim().toUpperCase(),
+        full_name: form.full_name.trim(),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+        verification_id: verificationId,
+        email_code: code,
       });
 
       navigate('/login', {
         state: { message: 'Registration successful. Please log in.' },
       });
 
-    } catch (err: any) {
-      setError(
-        err.response?.data?.detail || 'Registration failed. Please try again.'
-      );
+    } catch (err) {
+      showError(err, 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -73,7 +107,7 @@ export const RegisterPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FFFDF2] flex items-center justify-center p-5">
 
-      <div className="w-full max-w-2xl">
+      <div className="w-full max-w-md">
 
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#80875B] text-white mb-4">
@@ -98,29 +132,18 @@ export const RegisterPage: React.FC = () => {
             Student Registration
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-semibold mb-2">
-                Full Name
-              </label>
-              <input
-                required
-                name="full_name"
-                value={form.full_name}
-                onChange={handleChange}
-                placeholder="Enter your full name"
-                className={inputClass}
-              />
-            </div>
-
+          <fieldset disabled={loading} className="space-y-5">
             <div>
-              <label className="block text-sm font-semibold mb-2">
+              <label htmlFor="register-usn" className="block text-sm font-semibold mb-2">
                 University Seat Number (USN)
               </label>
               <input
                 required
+                id="register-usn"
                 name="usn"
+                autoComplete="username"
+                minLength={5}
+                maxLength={30}
                 value={form.usn}
                 onChange={handleChange}
                 placeholder="Enter your USN"
@@ -129,105 +152,53 @@ export const RegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                College Email
+              <label htmlFor="register-name" className="block text-sm font-semibold mb-2">
+                Full Name
               </label>
               <input
                 required
+                id="register-name"
+                name="full_name"
+                autoComplete="name"
+                minLength={2}
+                maxLength={100}
+                value={form.full_name}
+                onChange={handleChange}
+                placeholder="Enter your full name"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="register-email" className="block text-sm font-semibold mb-2">
+                Student Email
+              </label>
+              <input
+                required
+                id="register-email"
                 type="email"
                 name="email"
+                autoComplete="email"
+                maxLength={254}
                 value={form.email}
                 onChange={handleChange}
-                placeholder="Enter your email"
+                placeholder="Enter your student email"
                 className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                Phone Number
-              </label>
-              <input
-                required
-                type="tel"
-                name="phone"
-                value={form.phone}
-                onChange={handleChange}
-                placeholder="10-digit phone number"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold mb-2">
-                Branch
-              </label>
-              <select
-                required
-                name="branch"
-                value={form.branch}
-                onChange={handleChange}
-                className={inputClass}
-              >
-                <option value="">Select branch</option>
-                <option value="ISE">Information Science (ISE)</option>
-                <option value="CSE">Computer Science (CSE)</option>
-                <option value="ECE">Electronics (ECE)</option>
-                <option value="EEE">Electrical (EEE)</option>
-                <option value="ME">Mechanical (ME)</option>
-                <option value="CIVIL">Civil</option>
-                <option value="OTHER">Other</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold mb-2">
-                Semester
-              </label>
-              <select
-                required
-                name="semester"
-                value={form.semester}
-                onChange={handleChange}
-                className={inputClass}
-              >
-                <option value="">Select semester</option>
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                  <option key={s} value={s}>
-                    Semester {s}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold mb-2">
-                Section
-              </label>
-              <input
-                required
-                name="section"
-                value={form.section}
-                onChange={handleChange}
-                placeholder="e.g. A"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="sm:col-span-2 border-t border-[#E8E3D5] pt-5 mt-2">
-              <h3 className="font-bold text-black mb-4">
-                Create Your Password
-              </h3>
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold mb-2">
+              <label htmlFor="register-password" className="block text-sm font-semibold mb-2">
                 Password
               </label>
               <input
                 required
+                id="register-password"
                 type="password"
                 name="password"
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={128}
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Minimum 8 characters"
@@ -235,25 +206,41 @@ export const RegisterPage: React.FC = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-semibold mb-2">
-                Confirm Password
-              </label>
-              <input
-                required
-                type="password"
-                name="confirmPassword"
-                value={form.confirmPassword}
-                onChange={handleChange}
-                placeholder="Re-enter password"
-                className={inputClass}
-              />
-            </div>
-
-          </div>
+            {verificationId && (
+              <div>
+                <label htmlFor="register-code" className="block text-sm font-semibold mb-2">
+                  Email Verification Code
+                </label>
+                <p id="register-code-help" role="status" className="mb-2 break-words text-sm text-[#777568]">
+                  We sent a six-digit code to {form.email.trim().toLowerCase()}. It expires in 10 minutes.
+                </p>
+                <input
+                  required
+                  id="register-code"
+                  name="email_code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  aria-describedby="register-code-help"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ''))}
+                  className={inputClass}
+                />
+                <button
+                  type="button"
+                  disabled={resendSeconds > 0}
+                  onClick={sendCode}
+                  className="mt-3 text-sm font-bold text-[#737C4C] hover:underline disabled:text-[#777568] disabled:no-underline"
+                >
+                  {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}
+                </button>
+              </div>
+            )}
+          </fieldset>
 
           {error && (
-            <div className="mt-5 p-3 rounded-xl bg-red-50 text-red-700 text-sm">
+            <div role="alert" className="mt-5 p-3 rounded-xl bg-red-50 text-red-700 text-sm">
               {error}
             </div>
           )}
@@ -263,7 +250,7 @@ export const RegisterPage: React.FC = () => {
             disabled={loading}
             className="w-full mt-7 py-4 rounded-xl bg-black text-white font-bold flex items-center justify-center gap-2 hover:bg-[#80875B] transition disabled:opacity-50"
           >
-            {loading ? 'Creating Account...' : 'Create Account'}
+            {verificationId ? 'Verify Email and Create Account' : 'Send Verification Code'}
             {!loading && <ArrowRight size={18} />}
           </button>
 

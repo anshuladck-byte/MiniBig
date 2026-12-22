@@ -92,8 +92,7 @@ export interface CampusService {
     name: string;
     department: string;
     semester: string;
-    avatar: string;
-    rating: number;
+    rating: number | null;
     completedCount: number;
   };
   priceDisplay: string;
@@ -111,8 +110,7 @@ export interface CampusRide {
     name: string;
     department: string;
     semester: string;
-    avatar: string;
-    rating: number;
+    rating: number | null;
     ridesGiven: number;
   };
   originArea: string; // General area, never precise live coordinates
@@ -142,7 +140,6 @@ export interface CampusResource {
   eligibilityNotes?: string[];
   guidanceSteps?: string[];
   officialPortalUrl?: string;
-  sampleDisclaimer: string;
   tags: string[];
 }
 

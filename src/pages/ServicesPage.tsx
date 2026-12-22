@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SAMPLE_SERVICES } from '../data/sampleData';
+import { CAMPUS_SERVICES } from '../data/campusData';
 import { CampusService, ServiceCategory } from '../types';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
@@ -18,7 +18,7 @@ import {
 import { cn } from '../lib/utils';
 
 export const ServicesPage: React.FC = () => {
-  const [services, setServices] = useState<CampusService[]>(SAMPLE_SERVICES);
+  const [services, setServices] = useState<CampusService[]>(CAMPUS_SERVICES);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [bookingService, setBookingService] = useState<CampusService | null>(null);
@@ -67,7 +67,7 @@ export const ServicesPage: React.FC = () => {
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-[#172B3A]/75 max-w-xl leading-relaxed">
-              Book peer tutoring in tough engineering subjects, Figma UI/UX reviews, code diagnostics, or demo video editing. Transparent student-to-student pricing.
+              Browse services offered by students or list a service of your own.
             </p>
           </div>
 
@@ -128,12 +128,11 @@ export const ServicesPage: React.FC = () => {
             <Briefcase className="w-4 h-4 text-[#347653]" />
             <span>Available Peer Offerings ({filteredServices.length})</span>
           </h3>
-          <span className="text-xs text-[#172B3A]/60">Transparent pricing • Prototype Phase</span>
         </div>
 
         {filteredServices.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-xl border border-[#EDE4D4] text-xs text-[#172B3A]/60">
-            No services found matching your criteria. Try another keyword or offer this service yourself!
+            {services.length === 0 ? "No services posted yet." : "No services match your filters."}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -169,24 +168,20 @@ export const ServicesPage: React.FC = () => {
                   {/* Provider Info */}
                   <div className="mt-4 pt-3 border-t border-[#EDE4D4]/60 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <img
-                        src={srv.provider.avatar}
-                        alt={srv.provider.name}
-                        className="w-8 h-8 rounded-full object-cover border border-[#EDE4D4]"
-                      />
+                      <div aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full bg-[#EAF3ED] text-[#235037] grid place-items-center text-sm font-semibold">{srv.provider.name.charAt(0).toUpperCase()}</div>
                       <div>
                         <p className="text-xs font-bold text-[#101311] leading-none">
                           {srv.provider.name}
                         </p>
                         <p className="text-[10px] text-[#172B3A]/60 mt-0.5">
-                          {srv.provider.department} • {srv.provider.semester}
+                          {[srv.provider.department, srv.provider.semester].filter(Boolean).join(' • ')}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1 text-xs text-amber-600 font-semibold">
                       <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                      <span>{srv.provider.rating}</span>
+                      <span>{srv.provider.rating ?? 'Unrated'}</span>
                       <span className="text-[#172B3A]/40 text-[10px]">
                         ({srv.provider.completedCount})
                       </span>

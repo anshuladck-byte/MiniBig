@@ -1,5 +1,6 @@
 
 import hmac
+import json
 import logging
 import secrets
 import sqlite3
@@ -10,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import get_connection, initialize_database
-from schemas import RegistrationEmail, StudentRegister, StudentLogin
+from schemas import ProfileUpdate, RegistrationEmail, StudentRegister, StudentLogin
 from registration_email import (
     CODE_LIFETIME, MAX_ATTEMPTS, RESEND_DELAY,
     code_digest, send_registration_code, smtp_settings, verification_secret,
@@ -229,7 +230,8 @@ def get_current_student(student_id: int = Depends(require_student_id)):
     try:
         student = connection.execute(
             """
-            SELECT full_name, usn, email,
+            SELECT full_name, usn, email, created_at, profile_updated_at,
+                   display_name, headline, bio, looking_for, skills,
                    NULLIF(phone, '') AS phone,
                    NULLIF(branch, '') AS branch,
                    NULLIF(semester, 0) AS semester,
@@ -249,4 +251,24 @@ def get_current_student(student_id: int = Depends(require_student_id)):
             detail="Student not found"
         )
 
-    return dict(student, is_admin=is_admin(student["email"]))
+    return dict(student, skills=json.loads(student["skills"] or "[]"),
+                is_admin=is_admin(student["email"]))
+
+
+@app.patch("/me")
+def update_profile(profile: ProfileUpdate, student_id: int = Depends(require_student_id)):
+    # Only the declared profile fields can become column names. Omitted fields stay intact.
+    changes = profile.model_dump(exclude_unset=True)
+    if changes:
+        if "skills" in changes:
+            changes["skills"] = json.dumps(changes["skills"])
+        for field in ("phone", "branch", "semester", "section"):
+            if field in changes and changes[field] is None:
+                changes[field] = 0 if field == "semester" else ""
+        assignments = ", ".join(f"{field} = ?" for field in changes)
+        with closing(get_connection()) as db, db:
+            db.execute(
+                f"UPDATE students SET {assignments}, profile_updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                (*changes.values(), student_id),
+            )
+    return get_current_student(student_id)

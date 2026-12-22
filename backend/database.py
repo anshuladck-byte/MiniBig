@@ -32,6 +32,12 @@ def initialize_database():
         )
     """)
 
+    # Existing accounts keep their registration details when profiles are introduced.
+    columns = {row["name"] for row in connection.execute("PRAGMA table_info(students)")}
+    for field in ("display_name", "headline", "bio", "looking_for", "skills", "profile_updated_at"):
+        if field not in columns:
+            connection.execute(f"ALTER TABLE students ADD COLUMN {field} TEXT")
+
     connection.execute("""
         CREATE TABLE IF NOT EXISTS registration_codes (
             email TEXT PRIMARY KEY,

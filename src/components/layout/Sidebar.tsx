@@ -129,12 +129,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#213D52] transition-colors group"
         >
           <div aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full bg-[#213D52] flex items-center justify-center font-bold">
-            {student?.full_name.charAt(0).toUpperCase()}
+            {(student?.display_name || student?.full_name)?.charAt(0).toUpperCase()}
           </div>
           {!collapsed && (
             <div className="overflow-hidden flex-1 text-left">
               <p className="text-sm font-semibold text-white truncate leading-none">
-                {student?.full_name || 'Student'}
+                {student?.display_name || student?.full_name || 'Student'}
               </p>
               <p className="text-xs text-[#E2E9E8]/70 truncate mt-1">
                 {prefs.hideUsn ? 'My profile' : student?.usn}

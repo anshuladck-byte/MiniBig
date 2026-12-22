@@ -73,12 +73,12 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenMobileMenu }) => {
             className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#EDE4D4] transition-colors shadow-xs"
           >
             <div className="w-7 h-7 rounded-full bg-[#EAF3ED] text-[#235037] flex items-center justify-center text-xs font-bold">
-              {student?.full_name?.charAt(0) || 'S'}
+              {(student?.display_name || student?.full_name)?.charAt(0) || 'S'}
             </div>
 
             <div className="hidden md:flex flex-col text-left">
               <span className="max-w-48 truncate text-xs font-bold text-[#101311] leading-tight">
-                {student?.full_name || 'Student'}
+                {student?.display_name || student?.full_name || 'Student'}
               </span>
 
               <span className="text-[10px] text-[#172B3A]/70 mt-0.5">
@@ -99,7 +99,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenMobileMenu }) => {
                 </p>
 
                 <p className="text-sm font-bold text-[#101311] truncate">
-                  {student?.full_name || 'Student'}
+                  {student?.display_name || student?.full_name || 'Student'}
                 </p>
 
               </div>

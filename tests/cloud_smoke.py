@@ -228,6 +228,47 @@ def check_tutoring(fetch, owner):
     print("PASS tutoring privacy, requests, approvals, stale replies, conflicts, cancellation and completion")
 
 
+def check_profile(fetch, token):
+    from auth import create_access_token
+    from database import initialize_database
+
+    path = "/api/me"
+    original = fetch(path, token=token)
+    other = create_access_token(2)
+    other_before = fetch(path, token=other)
+    assert original["skills"] == [] and original["created_at"]
+    for status, actor, data in [
+        (401, None, {"section": "B"}), (422, token, {"semester": 9}),
+        (422, token, {"phone": "abc"}), (422, token, {"skills": ["  "]}),
+        (422, token, {"skills": ["Python", "python"]}),
+        (422, token, {"bio": "x" * 501}), (422, token, {"is_admin": True}),
+        (422, token, {"usn": "newusn"}), (422, token, {"email": "new@example.test"}),
+        (422, token, {"student_id": 2, "section": "C"}),
+    ]:
+        try:
+            fetch(path, data, actor, "PATCH")
+        except HTTPError as exc:
+            assert exc.code == status, exc.code
+        else:
+            raise AssertionError(f"Expected {status}")
+    assert fetch(path, token=token) == original
+    partial = fetch(path, {"branch": " CSE ", "semester": 4, "section": "A"}, token, "PATCH")
+    assert partial["branch"] == "CSE" and partial["semester"] == 4
+    extra = dict(display_name="Test", headline="Student", bio="I like maths", looking_for="Study group",
+                 phone="9876543210", skills=["Drawing", "Python"])
+    updated = fetch(path, extra, token, "PATCH")
+    assert all(updated[key] == value for key, value in extra.items())
+    assert updated["branch"] == "CSE" and updated["section"] == "A"
+    assert updated["full_name"] == original["full_name"] and updated["profile_updated_at"]
+    initialize_database()
+    assert fetch(path, token=token) == updated
+    cleared = fetch(path, {"skills": [], "phone": None, "semester": None}, token, "PATCH")
+    assert cleared["skills"] == [] and cleared["phone"] is None and cleared["semester"] is None
+    assert cleared["bio"] == extra["bio"]
+    assert fetch(path, token=other) == other_before
+    print("PASS profile validation, account isolation, partial edits, persistence and clearing")
+
+
 def run():
     import cloud
     with socket.socket() as sock:
@@ -253,7 +294,7 @@ def run():
 
             assert fetch("/health")["status"] == "ok"
             page = fetch("/")
-            assert page == fetch("/services?type=tutoring") == fetch("/resale") == fetch("/jobs") == fetch("/admin") == fetch("/rides") == fetch("/register")
+            assert page == fetch("/profile?edit=1") == fetch("/services?type=tutoring") == fetch("/resale") == fetch("/jobs") == fetch("/admin") == fetch("/rides") == fetch("/register")
             assert fetch("/campus.svg")
             bundle = fetch(re.search(rb'src="(/assets/[^"]+.js)"', page)[1].decode())
             assert b"127.0.0.1:8000" not in bundle
@@ -273,6 +314,7 @@ def run():
             check_admin(fetch, token, email)
             check_resale(fetch, token)
             check_tutoring(fetch, token)
+            check_profile(fetch, token)
             print("PASS health, deep links, bundle, mocked OTP, registration, login and profile")
         finally:
             server.should_exit = True

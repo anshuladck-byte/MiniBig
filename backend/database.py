@@ -1,6 +1,7 @@
 
 import os
 import sqlite3
+from commissions import initialize_commissions
 from pathlib import Path
 
 DATABASE_PATH = Path(os.getenv("CAMPUS_DATA_DIR", Path(__file__).parent)) / "campus.db"
@@ -125,5 +126,6 @@ def initialize_database():
             ON o.interest_id = i.id WHERE o.payment_id IS NOT NULL
         )
     """)
+    initialize_commissions(connection)
     connection.commit()
     connection.close()

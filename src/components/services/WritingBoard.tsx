@@ -101,7 +101,7 @@ export function WritingBoard() {
         return button('complete', 'Mark complete', j.writer
           ? 'Have you finished and handed over the work?'
           : 'Have you received and approved the finished work?');
-      case 'done': return j.writer ? 'Commission to remit manually · ' + formatPrice(j.fee) : 'Paid in full';
+      case 'done': return j.writer ? `W-${j.id} · Commission ${j.commission_received ? 'received' : 'due'} · ${formatPrice(j.fee)}` : 'Paid in full';
     }
   }
 

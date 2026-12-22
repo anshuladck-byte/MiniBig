@@ -19,6 +19,7 @@ export interface Job {
   state: keyof typeof stages; booked_pages: number | null; booked_drawings: number | null;
   brief: string | null; mine: boolean; writer: boolean; owner_name: string;
   partner_name: string | null; contact?: string; upi?: string; uri?: string;
+  commission_received: number | null;
   fee: number; total: number; advance: number; balance: number;
 }
 

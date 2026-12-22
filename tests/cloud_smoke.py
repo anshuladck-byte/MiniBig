@@ -10,10 +10,90 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from contextlib import closing
 
 import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+
+
+def check_admin(fetch, token, email):
+    from database import get_connection, initialize_database
+    from auth import create_access_token
+
+    def denied(status, *args, **kwargs):
+        try:
+            fetch(*args, **kwargs)
+        except HTTPError as exc:
+            assert exc.code == status, exc.code
+        else:
+            raise AssertionError(f"Expected {status}")
+
+    dashboard = "/api/admin/dashboard"
+    denied(401, dashboard)
+    os.environ.pop("CAMPUS_ADMIN_EMAIL", None)
+    denied(403, dashboard, token=token)
+    os.environ["CAMPUS_ADMIN_EMAIL"] = email.upper()
+    assert fetch("/api/me", token=token)["is_admin"]
+    assert fetch(dashboard, token=token)["totals"]["sales"] == 0
+    with closing(get_connection()) as db, db:
+        db.executescript("""
+            INSERT INTO students(full_name,usn,email,phone,branch,semester,section,password_hash)
+                VALUES ('Writer','TESTUSER','writer@example.test','','',0,'','unused');
+            INSERT INTO tiffin_listings(seller_id,title,menu,pickup,seller_phone,base_price_paise,
+                commission_paise,photo,seller_upi_id)
+                VALUES (2,'Lunch','Rice','Gate','',10000,500,x'00','test@bank');
+            INSERT INTO tiffin_interests(listing_id,buyer_id,buyer_phone,status)
+                VALUES (1,1,'','accepted');
+            INSERT INTO tiffin_orders(interest_id,receipt,account,amount,seller_amount,reported_at)
+                VALUES (1,'sample','test@bank',10500,10000,CURRENT_TIMESTAMP);
+            INSERT INTO writing_jobs(owner,partner,kind,subject,category,details,pages,booked_pages,
+                rate,drawings,terms,hours,deadline,owner_phone,state)
+                VALUES (1,2,'request','Physics','Journal','Record',3,3,1001,0,'advance',1,0,'','delivered');
+        """)
+    provider = create_access_token(2)
+    denied(403, dashboard, token=provider)
+    pending = fetch(dashboard, token=token)
+    assert pending["activity"]["awaiting_confirmation"] == pending["activity"]["in_progress"] == 1
+    assert pending["count"] == 0
+    fetch("/api/tiffins/interests/1/confirm", {}, provider)
+    fetch("/api/writing/1/1/complete", {}, token)
+    report = fetch(dashboard, token=token)
+    assert report["totals"] == dict(sales=2, earned=560, collected=0, due_count=2, tiffin_fees=500)
+    assert all(row["provider_id"] == 2 and row["earned_at"] for row in report["entries"])
+    meal, = fetch(dashboard + "?service=tiffin&q=T-1", token=token)["entries"]
+    assert meal["fee"] == 500
+    assert fetch(dashboard + "?q=%232&status=due", token=token)["subtotal"] == 560
+    assert fetch(dashboard + "?q=%231", token=token)["count"] == 0
+    path = "/api/admin/commissions/" + str(meal["id"])
+    receipt = {"received": True, "revision": 0}
+    denied(403, path, receipt, provider)
+    fetch(path, receipt, token)
+    denied(409, path, receipt, token)
+    initialize_database()
+    report = fetch(dashboard + "?status=received", token=token)
+    received, = report["entries"]
+    assert report["totals"]["collected"] == 500 and report["totals"]["due_count"] == 1
+    assert fetch("/api/tiffins/interests", token=provider)[0]["commission_received"] == 1
+    assert fetch("/api/tiffins/interests", token=token)[0]["commission_received"] is None
+    fetch(path, dict(received=False, revision=received["revision"]), token)
+    denied(409, path, receipt, token)
+    assert fetch(dashboard + "?status=due", token=token)["count"] == 2
+    with closing(get_connection()) as db, db:
+        assert db.execute("SELECT COUNT(*) FROM commission_events").fetchone()[0] == 2
+        db.executemany("""
+            INSERT INTO writing_jobs(owner,partner,kind,subject,category,details,pages,booked_pages,
+                rate,drawings,terms,hours,deadline,owner_phone,state)
+                VALUES (2,1,'offer',?,'Journal','Record',8,3,1001,0,'after',1,0,'','done')
+        """, [(f"Past job {i}",) for i in range(9)])
+    initialize_database()
+    initialize_database()
+    old = fetch(dashboard + "?q=past&service=writing&page=2", token=token)
+    assert old["count"] == 9 and old["pages"] == 2 and old["subtotal"] == 540
+    job, = old["entries"]
+    assert job["fee"] == 60 and job["earned_at"] is None and job["provider_id"] == 2
+    print("PASS admin permissions, commission totals, filters, receipts, stale updates and backfill")
 
 
 def run():
@@ -34,14 +114,14 @@ def run():
                 headers = {"Content-Type": "application/json"}
                 if token:
                     headers["Authorization"] = "Bearer " + token
-                req = Request(url + path, json.dumps(data).encode() if data else None, headers)
+                req = Request(url + path, json.dumps(data).encode() if data is not None else None, headers)
                 with urlopen(req, timeout=5) as response:
                     content = response.read()
-                    return json.loads(content) if "application/json" in response.headers["Content-Type"] else content
+                    return json.loads(content) if content and "application/json" in response.headers.get("Content-Type", "") else content
 
             assert fetch("/health")["status"] == "ok"
             page = fetch("/")
-            assert page == fetch("/rides") == fetch("/register")
+            assert page == fetch("/admin") == fetch("/rides") == fetch("/register")
             assert fetch("/campus.svg")
             bundle = fetch(re.search(rb'src="(/assets/[^"]+.js)"', page)[1].decode())
             assert b"127.0.0.1:8000" not in bundle
@@ -58,6 +138,7 @@ def run():
                   email_code=code, verification_id=result["verification_id"]))
             token = fetch("/api/login", credentials)["access_token"]
             assert fetch("/api/me", token=token)["usn"] == credentials["usn"]
+            check_admin(fetch, token, email)
             print("PASS health, deep links, bundle, mocked OTP, registration, login and profile")
         finally:
             server.should_exit = True

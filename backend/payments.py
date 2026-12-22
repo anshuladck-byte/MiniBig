@@ -4,6 +4,7 @@ from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from commissions import record_tiffin
 from database import get_connection
 from tiffins import RecordId, require_market_student
 
@@ -83,6 +84,7 @@ def confirm_receipt(interest_id: RecordId, student_id: int = Depends(require_mar
         )
         if not result.rowcount:
             raise HTTPException(409, "Cannot confirm this payment. Refresh your requests.")
+        record_tiffin(db, interest_id)
         listing_id = db.execute(
             "SELECT listing_id FROM tiffin_interests WHERE id = ?", (interest_id,)
         ).fetchone()["listing_id"]

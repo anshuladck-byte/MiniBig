@@ -197,8 +197,8 @@ export function TiffinsPage() {
                   {interest.incoming ? 'From' : 'To'} {interest.contact_name} · {formatPrice(interest.total_price_paise)} · <span className="capitalize">{interest.paid ? 'Paid' : interest.status}</span>
                 </p>
                 {interest.reference && <p className="mt-1 text-xs">Order {interest.reference}</p>}
-                {!!interest.incoming && !!interest.paid && interest.reference && (
-                  <p className="mt-1 text-xs">Manual commission due for this order · {formatPrice(interest.commission_paise)}</p>
+                {!!interest.incoming && !!interest.paid && interest.commission_received != null && (
+                  <p className="mt-1 text-xs">T-{interest.id} · Commission {interest.commission_received ? 'received' : 'due'} · {formatPrice(interest.commission_paise)}</p>
                 )}
                 {interest.contact_phone && (
                   <a href={`tel:${interest.contact_phone}`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#235037] underline">

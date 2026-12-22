@@ -1,4 +1,5 @@
 
+import { AdminPage } from './pages/AdminPage';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { AppLayout } from './components/layout/AppLayout';
@@ -48,6 +49,7 @@ export function App() {
             </ProtectedRoute>
           }
         >
+          <Route path="admin" element={student?.is_admin ? <AdminPage /> : <Navigate to="/" replace />} />
           <Route index element={<DashboardPage />} />
           <Route path="services" element={<ServicesPage key={student?.usn} />} />
           <Route path="tiffins" element={<TiffinsPage key={student?.usn} />} />

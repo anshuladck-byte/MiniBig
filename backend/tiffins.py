@@ -173,6 +173,7 @@ def list_interests(response: Response, student_id: int = Depends(require_market_
             SELECT interest.id, interest.listing_id, interest.status, listing.title,
                    listing.base_price_paise + listing.commission_paise AS total_price_paise,
                    orders.payment_id IS NOT NULL AS paid,
+                   CASE WHEN listing.seller_id=:student THEN c.received END commission_received,
                    orders.reported_at IS NOT NULL AS reported,
                    CASE WHEN orders.account LIKE '%@%' THEN orders.receipt END AS reference,
                    listing.commission_paise, listing.seller_upi_id IS NULL AS needs_upi,
@@ -186,6 +187,7 @@ def list_interests(response: Response, student_id: int = Depends(require_market_
                    END AS contact_phone
             FROM tiffin_interests AS interest
             LEFT JOIN tiffin_orders AS orders ON orders.interest_id = interest.id
+            LEFT JOIN commission_status c ON c.interest_id=interest.id
             JOIN tiffin_listings AS listing ON listing.id = interest.listing_id
             JOIN students AS buyer ON buyer.id = interest.buyer_id
             JOIN students AS seller ON seller.id = listing.seller_id

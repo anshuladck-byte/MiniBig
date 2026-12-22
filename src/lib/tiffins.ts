@@ -23,6 +23,7 @@ export interface TiffinInterest {
   incoming: 0 | 1;
   contact_name: string;
   contact_phone: string | null;
+  commission_received: number | null;
   paid: 0 | 1;
   reported: 0 | 1;
   reference: string | null;

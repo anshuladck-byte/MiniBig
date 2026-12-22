@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import api from '../lib/api';
 
 export interface Student {
+  is_admin: boolean;
   full_name: string;
   usn: string;
   email: string;

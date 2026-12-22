@@ -20,7 +20,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenMobileMenu }) => {
   const { pathname } = useLocation();
   const { prefs } = usePreferences();
   const titles: Record<string, string> = {
-    '/services': 'Services', '/tiffins': 'Tiffins', '/rides': 'Rides', '/profile': 'My profile', '/settings': 'Settings'
+    '/admin': 'Admin', '/services': 'Services', '/tiffins': 'Tiffins', '/rides': 'Rides', '/profile': 'My profile', '/settings': 'Settings'
   };
   const { student, signOut } = useAuth();
 

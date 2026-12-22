@@ -6,6 +6,7 @@ from urllib.parse import quote, urlencode
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, StringConstraints
 
+from commissions import record_writing, writing_fee
 from database import get_connection
 from tiffins import PaymentAddress, Phone, RecordId, require_market_student
 
@@ -46,7 +47,7 @@ class Reply(Contact):
 
 def cost(pages, rate, terms):
     base = pages * rate
-    fee = (base * 2 + 50) // 100
+    fee = writing_fee(base)
     total = base + fee
     advance = {"split": total // 2, "advance": total, "after": 0}[terms]
     return dict(fee=fee, total=total, advance=advance, balance=total - advance)
@@ -99,13 +100,16 @@ def board(response: Response, student: int = Depends(require_market_student)):
     response.headers["Cache-Control"] = "no-store"
     with closing(get_connection()) as db:
         rows = db.execute("""
-            SELECT j.*, a.full_name owner_name, b.full_name partner_name
+            SELECT j.*, a.full_name owner_name, b.full_name partner_name,
+                   CASE WHEN (CASE WHEN j.kind='offer' THEN j.owner ELSE j.partner END)=:student
+                        THEN c.received END commission_received
             FROM writing_jobs j JOIN students a ON a.id=j.owner
             LEFT JOIN students b ON b.id=j.partner
-            WHERE j.owner=? OR j.partner=? OR
-                (j.state='open' AND (j.kind='offer' OR j.deadline>?))
+            LEFT JOIN commission_status c ON c.job_id=j.id
+            WHERE j.owner=:student OR j.partner=:student OR
+                (j.state='open' AND (j.kind='offer' OR j.deadline>:now))
             ORDER BY j.id DESC
-        """, (student, student, int(time())))
+        """, {"student": student, "now": int(time())})
         return [present(row, student) for row in rows]
 
 
@@ -170,4 +174,6 @@ def act(job_id: RecordId, revision: RecordId, action: str, student: int = Depend
             new = "done" if j["terms"] == "advance" else "balance"
         else:
             raise HTTPException(409, "This action is unavailable. Refresh your bookings.")
+        if new == "done":
+            record_writing(db, j)
         db.execute("UPDATE writing_jobs SET revision=revision+1, state=?, deadline=? WHERE id=?", (new, deadline, job_id))

@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
+  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { usePreferences } from '../../lib/preferences';
@@ -33,6 +34,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { name: 'Services', path: '/services', icon: Briefcase },
     { name: 'Tiffin Marketplace', path: '/tiffins', icon: Utensils },
     { name: 'Rides', path: '/rides', icon: Car },
+    ...(student?.is_admin ? [{ name: 'Admin', path: '/admin', icon: ShieldCheck }] : []),
     { name: 'My Profile', path: '/profile', icon: User },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];

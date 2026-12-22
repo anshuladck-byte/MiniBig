@@ -25,6 +25,7 @@ from tiffins import router as tiffin_router
 from payments import router as payment_router
 from writing import router as writing_router
 from rides import router as rides_router
+from admin import is_admin, router as admin_router
 
 
 app = FastAPI(title="Campus Ecosystem API")
@@ -32,6 +33,7 @@ app.include_router(tiffin_router)
 app.include_router(payment_router)
 app.include_router(writing_router)
 app.include_router(rides_router)
+app.include_router(admin_router)
 logger = logging.getLogger(__name__)
 
 # Allow the React frontend to communicate with this backend
@@ -243,4 +245,4 @@ def get_current_student(student_id: int = Depends(require_student_id)):
             detail="Student not found"
         )
 
-    return dict(student)
+    return dict(student, is_admin=is_admin(student["email"]))

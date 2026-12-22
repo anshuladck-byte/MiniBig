@@ -96,6 +96,71 @@ def check_admin(fetch, token, email):
     print("PASS admin permissions, commission totals, filters, receipts, stale updates and backfill")
 
 
+def check_resale(fetch, seller):
+    from base64 import b64encode
+    from io import BytesIO
+    from PIL import Image
+    from database import get_connection, initialize_database
+    from auth import create_access_token
+
+    with closing(get_connection()) as db, db:
+        observer_id = db.execute("""
+            INSERT INTO students(full_name,usn,email,phone,branch,semester,section,password_hash)
+            VALUES ('Observer','OBSERVER','observer@example.test','','',0,'','unused')
+        """).lastrowid
+    buyer, observer = create_access_token(2), create_access_token(observer_id)
+    buffer = BytesIO()
+    Image.new("RGB", (24, 24)).save(buffer, "PNG")
+    product = dict(title="Scientific calculator", category="Calculators", condition="Good",
+                   price=750, details="Includes cover", pickup="Library", phone="9000000000",
+                   photo=b64encode(buffer.getvalue()).decode())
+
+    def rejected(expected, *args, **kwargs):
+        try:
+            fetch(*args, **kwargs)
+        except HTTPError as error:
+            assert error.code == expected, error.code
+        else:
+            raise AssertionError(f"Expected {expected}")
+
+    board = "/api/resale"
+    rejected(401, board)
+    for change in [dict(price=0), dict(category="Invalid"), dict(photo="bad"), dict(phone="42")]:
+        rejected(422, board, {**product, **change}, seller)
+    item = board + "/" + str(fetch(board, product, seller)["id"])
+    rejected(401, item + "/photo")
+    assert Image.open(BytesIO(fetch(item + "/photo", token=buyer))).format == "JPEG"
+    rejected(409, item + "/request", {}, seller)
+    fetch(item + "/request", {}, buyer)
+    rejected(409, item + "/request", {}, buyer)
+    assert fetch(board, token=buyer)[0]["decision"] == "pending"
+    assert product["phone"] not in str(fetch(board, token=buyer))
+    assert not fetch(board, token=observer)[0]["requests"]
+    request = fetch(board, token=seller)[0]["requests"][0]
+    decision = board + "/requests/" + str(request["id"])
+    rejected(409, decision, {"status": "accepted"}, buyer, "PATCH")
+    fetch(decision, {"status": "accepted"}, seller, "PATCH")
+    rejected(409, decision, {"status": "declined"}, seller, "PATCH")
+    initialize_database()
+    assert fetch(board, token=buyer)[0]["contact"] == product["phone"]
+    assert product["phone"] not in str(fetch(board, token=observer))
+    rejected(409, item, {"status": "sold"}, buyer, "PATCH")
+    fetch(item, {"status": "sold"}, seller, "PATCH")
+    assert fetch(board, token=observer) == []
+    assert fetch(board, token=buyer)[0]["contact"] is None
+    assert fetch(board, token=seller)[0]["status"] == "sold"
+    rejected(404, item + "/photo", token=observer)
+    rejected(409, item + "/request", {}, observer)
+    other = board + "/" + str(fetch(board, dict(product, category="Electronics"), seller)["id"])
+    fetch(other + "/request", {}, observer)
+    request = fetch(board, token=seller)[0]["requests"][0]
+    fetch(board + "/requests/" + str(request["id"]), {"status": "declined"}, seller, "PATCH")
+    assert fetch(board, token=observer)[0]["contact"] is None
+    fetch(other, {"status": "withdrawn"}, seller, "PATCH")
+    assert fetch(board, token=observer)[0]["status"] == "withdrawn"
+    print("PASS resale listings, photos, approvals, contact privacy, sold and withdrawn items")
+
+
 def run():
     import cloud
     with socket.socket() as sock:
@@ -110,18 +175,18 @@ def run():
                     break
                 time.sleep(0.05)
             assert server.started
-            def fetch(path, data=None, token=None):
+            def fetch(path, data=None, token=None, method=None):
                 headers = {"Content-Type": "application/json"}
                 if token:
                     headers["Authorization"] = "Bearer " + token
-                req = Request(url + path, json.dumps(data).encode() if data is not None else None, headers)
+                req = Request(url + path, json.dumps(data).encode() if data is not None else None, headers, method=method)
                 with urlopen(req, timeout=5) as response:
                     content = response.read()
                     return json.loads(content) if content and "application/json" in response.headers.get("Content-Type", "") else content
 
             assert fetch("/health")["status"] == "ok"
             page = fetch("/")
-            assert page == fetch("/jobs") == fetch("/admin") == fetch("/rides") == fetch("/register")
+            assert page == fetch("/resale") == fetch("/jobs") == fetch("/admin") == fetch("/rides") == fetch("/register")
             assert fetch("/campus.svg")
             bundle = fetch(re.search(rb'src="(/assets/[^"]+.js)"', page)[1].decode())
             assert b"127.0.0.1:8000" not in bundle
@@ -139,6 +204,7 @@ def run():
             token = fetch("/api/login", credentials)["access_token"]
             assert fetch("/api/me", token=token)["usn"] == credentials["usn"]
             check_admin(fetch, token, email)
+            check_resale(fetch, token)
             print("PASS health, deep links, bundle, mocked OTP, registration, login and profile")
         finally:
             server.should_exit = True

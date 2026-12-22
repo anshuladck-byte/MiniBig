@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import {
   Home,
   BriefcaseBusiness,
+  ShoppingBag,
   PencilLine,
   Utensils,
   Car,
@@ -35,6 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { name: 'Services', path: '/services', icon: PencilLine },
     { name: 'Tiffin Marketplace', path: '/tiffins', icon: Utensils },
     { name: 'Rides', path: '/rides', icon: Car },
+    { name: 'Second-hand market', path: '/resale', icon: ShoppingBag },
     { name: 'Part-time jobs', path: '/jobs', icon: BriefcaseBusiness },
     ...(student?.is_admin ? [{ name: 'Admin', path: '/admin', icon: ShieldCheck }] : []),
     { name: 'My Profile', path: '/profile', icon: User },

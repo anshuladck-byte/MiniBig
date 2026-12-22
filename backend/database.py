@@ -53,6 +53,23 @@ def initialize_database():
     """)
 
     connection.executescript("""
+        CREATE TABLE IF NOT EXISTS resale_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            seller INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            title TEXT NOT NULL, category TEXT NOT NULL, condition TEXT NOT NULL,
+            details TEXT NOT NULL, price INTEGER NOT NULL CHECK(price > 0),
+            pickup TEXT NOT NULL, phone TEXT NOT NULL, photo BLOB,
+            status TEXT NOT NULL DEFAULT 'available' CHECK(status IN ('available','sold','withdrawn'))
+        );
+        CREATE INDEX IF NOT EXISTS resale_seller ON resale_items(seller);
+        CREATE TABLE IF NOT EXISTS resale_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item INTEGER NOT NULL REFERENCES resale_items(id) ON DELETE CASCADE,
+            buyer INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            decision TEXT NOT NULL DEFAULT 'pending' CHECK(decision IN ('pending','accepted','declined')),
+            UNIQUE(item,buyer)
+        );
+        CREATE INDEX IF NOT EXISTS resale_buyer ON resale_requests(buyer);
         CREATE TABLE IF NOT EXISTS rides (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             driver INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,

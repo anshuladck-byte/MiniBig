@@ -3,6 +3,7 @@ import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { WelcomeBanner } from '../components/dashboard/WelcomeBanner';
 import { QuickActionsGrid } from '../components/dashboard/QuickActionsGrid';
+import { resaleApi } from '../lib/resale';
 import { loadJobs, stages } from '../lib/writing';
 import { ridesApi, departureLabel } from '../lib/rides';
 import { tiffinsApi } from '../lib/tiffins';
@@ -12,8 +13,8 @@ interface Activity { title: string; detail: string; to: string }
 interface Overview { counts: (number | undefined)[]; items: Activity[]; partial: boolean }
 
 async function overview(showActivity: boolean): Promise<Overview> {
-  const [jobs, meals, rides, interests] = await Promise.allSettled([
-    loadJobs(), tiffinsApi.listings(), ridesApi.list(), showActivity ? tiffinsApi.interests() : undefined,
+  const [jobs, meals, rides, interests, market] = await Promise.allSettled([
+    loadJobs(), tiffinsApi.listings(), ridesApi.list(), showActivity ? tiffinsApi.interests() : undefined, resaleApi.list(),
   ]);
   const items: Activity[] = [];
   const counts: (number | undefined)[] = [];
@@ -37,7 +38,18 @@ async function overview(showActivity: boolean): Promise<Overview> {
     const trips = rides.value.data.filter(r => (r.mine || r.booked) && !r.cancelled);
     items.unshift(...trips.map(r => ({ title: r.origin + ' → ' + r.destination, detail: departureLabel(r.departure), to: '/rides?view=mine' })));
   }
-  return { counts, items, partial: [jobs, meals, rides, interests].some(r => r.status === 'rejected') };
+  if (market.status === 'fulfilled') {
+    const available = market.value.data.filter(item => item.status === 'available');
+    counts[3] = available.filter(item => !item.mine).length;
+    for (const item of available) {
+      if (item.requests.some(request => request.decision === 'pending')) {
+        items.push({ title: item.title, detail: 'Review buyer requests', to: '/resale?view=mine' });
+      } else if (item.contact) {
+        items.push({ title: item.title, detail: 'Contact seller', to: '/resale?view=requests' });
+      }
+    }
+  }
+  return { counts, items, partial: [jobs, meals, rides, interests, market].some(r => r.status === 'rejected') };
 }
 
 export function DashboardPage() {

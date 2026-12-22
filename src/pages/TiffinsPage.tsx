@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, MapPin, Phone, Plus, Utensils } from 'lucide-react';
+import { ListingPhoto } from '../components/common/ListingPhoto';
+import { MapPin, Phone, Plus, Utensils } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
 import { TiffinListingForm, tiffinInput } from '../components/tiffins/TiffinListingForm';
@@ -14,35 +15,6 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number]['id'];
 type ListingAction = { kind: 'request' | 'close'; listing: TiffinListing };
-
-function MealPhoto({ listing }: { listing: TiffinListing }) {
-  const [url, setUrl] = useState('');
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    const controller = new AbortController();
-    let objectUrl: string | undefined;
-    tiffinsApi.photo(listing.id, controller.signal).then(({ data }) => {
-      if (!controller.signal.aborted) {
-        objectUrl = URL.createObjectURL(data);
-        setUrl(objectUrl);
-      }
-    }).catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
-    });
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [listing.id]);
-
-  return url ? (
-    <img src={url} alt={`Meal photo for ${listing.title}`} className="aspect-[16/10] w-full bg-[#EAF3ED] object-cover" />
-  ) : (
-    <div className="flex aspect-[16/10] items-center justify-center gap-2 bg-[#EAF3ED] text-sm text-[#235037]">
-      <Camera aria-hidden="true" className="h-5 w-5" /> {failed ? 'Photo unavailable' : 'Loading photo…'}
-    </div>
-  );
-}
 
 export function TiffinsPage() {
   const [params] = useSearchParams();
@@ -257,7 +229,7 @@ export function TiffinsPage() {
               const interest = sentByListing.get(listing.id);
               return (
                 <article key={listing.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EDE4D4] bg-white shadow-subtle">
-                  <MealPhoto listing={listing} />
+                  <ListingPhoto listing={listing} load={tiffinsApi.photo} />
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <h2 className="break-words font-bold text-[#101311]">{listing.title}</h2>

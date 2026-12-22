@@ -1,25 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { maxPhotoSize, readPhoto } from '../../lib/listingPhoto';
 import { Camera, Plus } from 'lucide-react';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { formatPrice, tiffinError, tiffinsApi } from '../../lib/tiffins';
 
 export const tiffinInput = 'mt-1.5 block w-full rounded-lg border border-[#EDE4D4] bg-white px-3 py-2.5 text-sm text-[#172B3A] outline-none focus:border-[#347653] focus:ring-1 focus:ring-[#347653]';
-const maxPhotoSize = 5 * 1024 * 1024;
-
-function readPhoto(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const data = String(reader.result).split(',', 2)[1];
-      if (data) resolve(data);
-      else reject(new Error('Unreadable photo'));
-    };
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
-
 interface Props {
   onClose: () => void;
   onPublished: () => void;

@@ -107,13 +107,18 @@ def list_tiffins(response: Response, student_id: int = Depends(require_market_st
         return [dict(row) for row in rows]
 
 
-@router.post("", status_code=201)
-async def create_tiffin(request: Request, student_id: int = Depends(require_market_student)):
+async def read_listing_body(request: Request):
     body = bytearray()
     async for chunk in request.stream():
         if len(body) + len(chunk) > MAX_REQUEST_BYTES:
             raise HTTPException(413, "Choose a photo under 5 MB.")
         body.extend(chunk)
+    return body
+
+
+@router.post("", status_code=201)
+async def create_tiffin(request: Request, student_id: int = Depends(require_market_student)):
+    body = await read_listing_body(request)
     try:
         listing = ListingInput.model_validate_json(body)
     except ValidationError as error:

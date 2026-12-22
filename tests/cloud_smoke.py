@@ -50,6 +50,7 @@ def run():
                 email = "demo@example.test"
                 result = fetch("/api/register/email-code", {"email": email})
                 message = json.loads(send.call_args.args[0].data)
+                assert message["sender"] == {"id": 42}
                 assert message["to"] == [{"email": email}]
                 code = re.search(r"\b[0-9]{6}\b", message["textContent"])[0]
             credentials = {"usn": "TESTCAMPUS", "password": "example-only"}
@@ -66,5 +67,5 @@ def run():
 if __name__ == "__main__":
     with TemporaryDirectory() as folder:
         os.environ.update(RAILWAY_VOLUME_MOUNT_PATH=folder, BREVO_API_KEY="test-only",
-                          BREVO_FROM="sender@example.test")
+                          BREVO_SENDER_ID="42", BREVO_FROM="sender@example.test")
         run()

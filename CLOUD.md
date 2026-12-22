@@ -6,7 +6,7 @@ This deployment runs the React build and FastAPI together. One service and one a
 
 1. In Railway, connect the MiniBig GitHub repository and choose the cloud-demo branch. Use the repository root. Railway reads railway.json and the Dockerfile.
 2. Attach a persistent volume at `/data` to this service. Railway provides `RAILWAY_VOLUME_MOUNT_PATH`. Without a mounted volume the server refuses to start. Keep one replica and one worker.
-3. Verify a sender in Brevo. In Railway service variables, set `BREVO_FROM` to that address and `BREVO_API_KEY` to a transactional API key. Keep keys in the host's secret settings. Never place them in Git or Vite variables. The service generates its signing and verification secrets on the volume at first startup.
+3. Verify a sender in Brevo. In Railway service variables, set `BREVO_FROM` to that address and `BREVO_API_KEY` to a transactional API key. For a verified sender, set `BREVO_SENDER_ID` to its numeric Brevo ID. This takes priority over the address. Keep keys in the host's secret settings. Never place them in Git or Vite variables. The service generates its signing and verification secrets on the volume at first startup.
 4. Deploy and check the health probe. Generate an HTTPS domain in the service's networking settings. Open `/health` and expect `{"status":"ok"}`. This checks the database only.
 5. Register with a mailbox you control. Check email delivery, sign in, refresh `/rides` and confirm the account still works after a restart. Keep the URL restricted to demo participants until ready for wider use.
 

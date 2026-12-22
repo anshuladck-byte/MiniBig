@@ -25,9 +25,16 @@ def code_digest(secret, email, verification_id, code):
 
 def smtp_settings():
     if os.getenv("BREVO_API_KEY"):
-        if not os.getenv("BREVO_FROM"):
+        sender_id = os.getenv("BREVO_SENDER_ID", "").strip()
+        if sender_id:
+            if not sender_id.isdecimal() or int(sender_id) <= 0:
+                raise ValueError("Invalid Brevo sender ID")
+            sender = {"id": int(sender_id)}
+        elif os.getenv("BREVO_FROM", "").strip():
+            sender = {"email": os.environ["BREVO_FROM"].strip()}
+        else:
             raise ValueError("Missing Brevo sender")
-        return {"sender": os.environ["BREVO_FROM"], "key": os.environ["BREVO_API_KEY"]}
+        return {"sender": sender, "key": os.environ["BREVO_API_KEY"].strip()}
     host = os.environ.get("SMTP_HOST")
     sender = os.environ.get("SMTP_FROM")
     username = os.environ.get("SMTP_USERNAME")
@@ -47,7 +54,7 @@ def send_registration_code(settings, email, code):
     )
 
     if isinstance(settings, dict):
-        payload = {"sender": {"name": "Campus", "email": settings["sender"]},
+        payload = {"sender": settings["sender"],
                    "to": [{"email": email}], "subject": subject, "textContent": body}
         request = Request("https://api.brevo.com/v3/smtp/email",
                           data=json.dumps(payload).encode(),

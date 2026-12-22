@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
+  Landmark,
   ShieldCheck,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -39,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { name: 'Second-hand market', path: '/resale', icon: ShoppingBag },
     { name: 'Part-time jobs', path: '/jobs', icon: BriefcaseBusiness },
     ...(student?.is_admin ? [{ name: 'Admin', path: '/admin', icon: ShieldCheck }] : []),
+    { name: 'About the college', path: '/college', icon: Landmark },
     { name: 'My Profile', path: '/profile', icon: User },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];

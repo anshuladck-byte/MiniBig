@@ -1,4 +1,5 @@
 
+import { CollegePage } from './pages/CollegePage';
 import { AdminPage } from './pages/AdminPage';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
@@ -39,6 +40,7 @@ export function App() {
       <Routes>
 
         {/* Public routes */}
+        <Route path="/college" element={<CollegePage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
 

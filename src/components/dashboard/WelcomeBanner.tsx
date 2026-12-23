@@ -25,6 +25,6 @@ export function WelcomeBanner() {
         </Link>
       )}
     </div>
-    <Link to="/college" className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-campus-navy/90 px-4 py-2 text-xs font-bold text-white hover:bg-campus-navy">Explore KLS GIT <ArrowRight size={14}/></Link>
+    <Link to="/#college" className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-campus-navy/90 px-4 py-2 text-xs font-bold text-white hover:bg-campus-navy">Around campus <ArrowRight size={14}/></Link>
   </header>;
 }

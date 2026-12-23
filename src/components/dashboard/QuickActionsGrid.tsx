@@ -1,5 +1,4 @@
 import { ArrowUpRight, BriefcaseBusiness, Car, GraduationCap, PencilLine, ShoppingBag, Utensils } from 'lucide-react';
-import { sampleJobs } from '../../lib/partTimeJobs';
 import { Link } from 'react-router-dom';
 
 const actions = [
@@ -16,7 +15,7 @@ export function QuickActionsGrid({ counts }: { counts: (number | undefined)[] })
     {actions.map(({ to, title, detail, icon: Icon, color }, i) => {
       const count = counts[i];
       const noun = ['post', 'tiffin', 'ride', 'item', 'tutoring post'][i];
-      const label = to === '/jobs' ? sampleJobs.length + ' sample listings'
+      const label = to === '/jobs' ? 'No current openings'
         : count === undefined ? null : count + ' ' + noun + (count === 1 ? '' : 's') + ' available';
       return <Link key={to} to={to} className="group flex flex-col rounded-2xl border border-campus-sand bg-white p-5 shadow-subtle transition hover:-translate-y-0.5 hover:border-campus-green/40 hover:shadow-md">
         <div className="flex items-center justify-between">

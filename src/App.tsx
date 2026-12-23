@@ -1,5 +1,4 @@
 
-import { CollegePage } from './pages/CollegePage';
 import { AdminPage } from './pages/AdminPage';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
@@ -40,7 +39,6 @@ export function App() {
       <Routes>
 
         {/* Public routes */}
-        <Route path="/college" element={<CollegePage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
 
@@ -55,6 +53,7 @@ export function App() {
         >
           <Route path="admin" element={student?.is_admin ? <AdminPage /> : <Navigate to="/" replace />} />
           <Route index element={<DashboardPage />} />
+          <Route path="college" element={<Navigate to="/#college" replace />} />
           <Route path="services" element={<ServicesPage key={student?.usn} />} />
           <Route path="tiffins" element={<TiffinsPage key={student?.usn} />} />
           <Route path="rides" element={<RidesPage key={student?.usn} />} />

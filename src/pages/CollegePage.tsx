@@ -1,7 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, MapPin } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import campus from '../assets/college/campus.webp';
+import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import grid from '../assets/college/grid.webp';
 import aura from '../assets/college/aura-night.webp';
 import './college.css';
@@ -34,33 +31,18 @@ const stories = [
   },
 ];
 
-export function CollegePage() {
-  const { student, loading } = useAuth();
-  return <main className="college-guide">
-    <header className="guide-nav">
-      <Link className="guide-brand" to={student || loading ? '/' : '/login'} aria-label={student || loading ? 'Campus dashboard' : 'Campus sign in'}>
-        <span className="guide-brand-icon"><BookOpen size={21}/></span> Campus
-      </Link>
-      <span className="guide-edition">College guide</span>
+export function CollegeGuide() {
+  return <section id="college" className="college-guide" tabIndex={-1} aria-labelledby="college-title">
+    <header className="guide-intro">
+      <div>
+        <p className="guide-kicker"><MapPin size={14} aria-hidden="true"/> Udyambag, Belagavi</p>
+        <h2 id="college-title">Around <em>campus</em></h2>
+        <p className="guide-lead">KLS Gogte Institute of Technology opened in 1979. Explore the places, festivals and student projects that shape life here.</p>
+      </div>
       <a className="guide-site" href="https://git.edu/">College website <ArrowUpRight size={15}/></a>
     </header>
-
-    <section className="guide-cover" aria-labelledby="college-title">
-      <div className="guide-intro">
-        <p className="guide-kicker"><span/> Karnatak Law Society</p>
-        <h1 id="college-title" aria-label="KLS Gogte Institute of Technology">Gogte Institute<br/><em>of Technology</em></h1>
-        <p className="guide-lead">In 1979, Belagavi’s call for a local engineering college brought GIT to life. Today, more than 30,000 alumni trace their beginnings here.</p>
-        <a className="guide-jump" href="#campus-life">Explore campus life <ArrowDown size={16}/></a>
-      </div>
-      <figure className="guide-panorama">
-        <img src={campus} width={1368} height={768} alt="Tree-lined paths and academic buildings at GIT, seen from above"/>
-        <figcaption><MapPin size={15}/> Jnana Ganga campus <span>Udyambag, Belagavi</span></figcaption>
-      </figure>
-    </section>
-
     <div className="guide-body">
-      <section id="campus-life" aria-labelledby="campus-heading" className="guide-life">
-        <div className="guide-heading"><h2 id="campus-heading">Around campus</h2><span aria-hidden="true"/></div>
+      <section aria-label="Places and festivals">
         <div className="guide-stories">
           {stories.map(story => <article key={story.title}>
             <a href={story.href} className="guide-story-link">
@@ -88,5 +70,5 @@ export function CollegePage() {
       </section>
       <footer className="guide-footer">Photography by <a href="https://git.edu/">KLS GIT</a>. Adapted from the December 2026 college research brief.</footer>
     </div>
-  </main>;
+  </section>;
 }

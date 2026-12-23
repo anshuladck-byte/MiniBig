@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { CollegeGuide } from './CollegePage';
 import { WelcomeBanner } from '../components/dashboard/WelcomeBanner';
 import { QuickActionsGrid } from '../components/dashboard/QuickActionsGrid';
 import { resaleApi } from '../lib/resale';
@@ -67,6 +68,15 @@ export function DashboardPage() {
   const [data, setData] = useState<Overview>();
   const [busy, setBusy] = useState(false);
   const version = useRef(0);
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash === '#college') {
+      document.getElementById('college')?.focus({ preventScroll: true });
+      document.getElementById('college')?.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [location.key, location.hash]);
   const refresh = useCallback(async () => {
     const current = ++version.current;
     setBusy(true);
@@ -106,5 +116,6 @@ export function DashboardPage() {
           </Link>)}
       </div>
     </section>}
+    <CollegeGuide />
   </div>;
 }

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, GraduationCap, LockKeyhole, Pencil, Plus, Sparkles, X } from 'lucide-react';
 import { useAuth, type Student, type ProfileDetails } from '../context/AuthContext';
 import { usePreferences } from '../lib/preferences';
-import { browserProfile, profileFields, profileProgress } from '../lib/profile';
+import { profileFields, profileProgress } from '../lib/profile';
 import { explain } from '../lib/api';
 import { Button } from '../components/common/Button';
 
@@ -33,8 +33,6 @@ function Progress({ student, details }: { student: Student; details?: ProfileDet
 function ProfileEditor({ student, onClose }: { student: Student; onClose: (saved: boolean) => void }) {
   const { updateProfile } = useAuth();
   const [draft, setDraft] = useState(() => profileFields(student));
-  const [legacy, setLegacy] = useState(() => browserProfile(student));
-  const [imported, setImported] = useState(false);
   const [skill, setSkill] = useState('');
   const [skillError, setSkillError] = useState('');
   const [error, setError] = useState('');
@@ -67,9 +65,6 @@ function ProfileEditor({ student, onClose }: { student: Student; onClose: (saved
     setError('');
     try {
       await updateProfile(changes);
-      if (imported) {
-        try { localStorage.removeItem('campus.profile.' + student.usn); } catch { /* Storage may be blocked. */ }
-      }
       onClose(true);
     } catch (err) {
       setError(explain(err, 'Could not save your profile. Please try again.'));
@@ -91,12 +86,6 @@ function ProfileEditor({ student, onClose }: { student: Student; onClose: (saved
     <p className="mb-5 mt-1 text-sm text-campus-navy/70">Save what you know now. You can finish the rest anytime.</p>
     <Progress student={student} details={draft}/>
     <fieldset disabled={busy} className="mt-5 min-w-0 space-y-4">
-      {legacy && <div className="rounded-xl bg-[#FAF8F2] p-3 text-xs">
-        <p>There’s an older profile on this browser. Load it into the form to review before saving.</p>
-        <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => {
-          setDraft(legacy); setLegacy(null); setImported(true); setSkillError(''); setSkill(''); setError('');
-        }}>Load browser details</Button>
-      </div>}
       <div className="grid gap-4 sm:grid-cols-2">
         {field('branch', 'Branch', 100, 'e.g. Computer Science')}
         <div className="grid min-w-0 grid-cols-2 gap-3">

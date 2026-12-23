@@ -1,6 +1,9 @@
 
 import os
 import secrets
+from contextlib import closing
+
+from database import get_connection
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -72,4 +75,7 @@ def require_student_id(credentials: HTTPAuthorizationCredentials = Depends(secur
     student_id = verify_access_token(credentials.credentials)
     if not student_id or len(student_id) > 19 or int(student_id) > 2**63 - 1:
         raise HTTPException(401, "Invalid or expired token")
+    with closing(get_connection()) as db:
+        if db.execute("SELECT 1 FROM students WHERE id = ?", (int(student_id),)).fetchone() is None:
+            raise HTTPException(401, "Account no longer exists")
     return int(student_id)

@@ -81,6 +81,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('campus.profile.')) localStorage.removeItem(key);
+    }
     localStorage.removeItem('campus_student');
     refreshStudent().finally(() => setLoading(false));
     const syncSession = (event: StorageEvent) => {

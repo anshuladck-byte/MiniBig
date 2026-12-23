@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import skyline from '../../assets/college/skyline.webp';
 import { ReactNode } from 'react';
 import { GraduationCap } from 'lucide-react';
@@ -16,7 +15,6 @@ export function AccountLayout({title, subtitle, children}: {title: string; subti
           <h2 className="text-4xl font-extrabold leading-tight tracking-tight">Your campus,<br/><span className="text-[#ffdc97]">between classes.</span></h2>
           <p className="mt-4 max-w-xs leading-relaxed text-campus-mist">Share a ride, find a home-cooked meal or offer your skills to another student.</p>
         </div>
-        <Link to="/college" className="relative mt-3 w-fit text-sm font-bold text-white underline decoration-white/60 underline-offset-4">About KLS GIT</Link>
       </aside>
       <section className="my-auto px-6 py-7 sm:p-10 lg:px-12">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>

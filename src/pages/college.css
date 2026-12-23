@@ -1,54 +1,32 @@
 .college-guide {
-  --paper: #f8f6ee;
-  --ink: #16392f;
-  --rule: #cacfc1;
+  --ink: #173c31;
+  --rule: #c9cdbb;
   color: var(--ink);
-  background: var(--paper);
-  min-height: 100vh;
-  padding-inline: clamp(1rem, 4vw, 4rem);
+  background: #faf8f0;
+  border: 1px solid #dedacb;
+  border-radius: 1.5rem;
+  padding: clamp(1.1rem, 3vw, 2.5rem);
+  scroll-margin-top: 5rem;
 }
-.guide-nav, .guide-cover, .guide-body { max-width: 1360px; margin-inline: auto; }
-.guide-nav { display: flex; align-items: center; gap: 1rem; min-height: 5rem; }
-.guide-brand, .guide-site, .guide-jump, .guide-notes a { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; }
-.guide-brand { font-size: 1.25rem; letter-spacing: -.055em; }
-.guide-brand-icon { background: var(--ink); color: #fff; border-radius: 10px; padding: .5rem; }
-.guide-edition { border-left: 1px solid var(--rule); padding-left: 1rem; font-size: .875rem; }
-.guide-site { margin-left: auto; font-size: .82rem; padding: .65rem .9rem; border: 1px solid var(--rule); border-radius: 2rem; }
+.guide-intro { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; }
+.guide-intro h2, .guide-stories h3, .guide-notes h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.045em; }
+.guide-intro h2 { font-size: clamp(2.65rem, 4.8vw, 4.75rem); line-height: 1.02; margin: .5rem 0 .6rem; }
+.guide-intro em { color: #537248; }
+.guide-kicker, .guide-label { display: flex; align-items: center; gap: .4rem; font-size: .68rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.guide-lead { max-width: 58ch; line-height: 1.6; font-size: .93rem; }
+.guide-site, .guide-notes a { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; }
+.guide-site { flex: none; border: 1px solid var(--rule); border-radius: 2rem; padding: .6rem .85rem; font-size: .8rem; }
 .guide-site:hover { background: #e7ecdf; }
-.guide-cover { display: grid; grid-template-columns: 46% 54%; overflow: hidden; border-radius: 1.25rem; background: #133b31; color: white; }
-.guide-intro { padding: clamp(2rem, 4.75vw, 4.5rem); align-self: center; }
-.guide-kicker, .guide-label { display: flex; align-items: center; gap: .7rem; font-size: .69rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
-.guide-kicker { color: #c6dcbf; }
-.guide-kicker span { width: 2rem; height: 2px; background: #b8d997; }
-.guide-cover h1, .guide-heading h2, .guide-stories h3, .guide-notes h2 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-  letter-spacing: -.048em;
-}
-.guide-cover h1 { margin: 1.45rem 0 1.25rem; font-size: clamp(3rem, 5.5vw, 5.5rem); line-height: .99; }
-.guide-cover h1 em { color: #d7e6af; }
-.guide-lead { max-width: 38ch; line-height: 1.68; font-size: .96rem; color: #e6ebe4; }
-.guide-jump { margin-top: 1.7rem; padding: .8rem 1.1rem; background: #e0edbb; color: #193c30; border-radius: 2rem; font-size: .82rem; }
-.guide-jump:hover { background: white; }
-.guide-panorama { position: relative; min-height: 26rem; }
-.guide-panorama img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
-.guide-panorama figcaption { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 3rem 1.5rem 1.35rem; background: linear-gradient(transparent, #10271de8); font-size: .85rem; font-weight: 700; }
-.guide-panorama figcaption span { font-size: .77rem; font-weight: 500; margin-left: auto; }
-.guide-body { padding-inline: clamp(0rem, 1.2vw, 1.25rem); }
-.guide-life { padding-block: clamp(2rem, 4vw, 4rem); scroll-margin-top: 1rem; }
-.guide-heading { display: flex; align-items: center; gap: 1.7rem; margin-bottom: 1.55rem; }
-.guide-heading h2 { font-size: clamp(2.1rem, 3vw, 3.25rem); line-height: 1.1; }
-.guide-heading span { flex: 1; height: 1px; background: var(--rule); }
 .guide-stories { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: clamp(1rem, 2.2vw, 2rem); }
 .guide-story-link { display: block; }
-.guide-image { height: clamp(12rem, 19vw, 18rem); overflow: hidden; border-radius: .7rem; }
+.guide-image { aspect-ratio: 1.55; overflow: hidden; border-radius: .7rem; }
 .guide-image img { width: 100%; height: 100%; object-fit: cover; }
 .guide-label { color: #48694e; margin: 1rem 0 .35rem; }
 .guide-stories h3 { display: flex; align-items: center; justify-content: space-between; font-size: clamp(1.7rem, 2.2vw, 2.4rem); }
 .guide-stories h3 svg { color: #496854; }
 .guide-story-link:hover h3, .guide-notes a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .guide-story-text, .guide-notes article > p:not(.guide-label) { font-size: .92rem; line-height: 1.7; margin-top: .5rem; }
-.guide-notes { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.2rem; }
+.guide-notes { margin-top: 2rem; display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.2rem; }
 .guide-notes article { padding: clamp(1.4rem, 3vw, 3rem); border-radius: .85rem; }
 .guide-notes .guide-label { margin: 0 0 .8rem; }
 .guide-history { background: #e6eade; }
@@ -56,23 +34,12 @@
 .guide-spotlight .guide-label { color: #705332; }
 .guide-notes h2 { max-width: 24ch; font-size: clamp(1.85rem, 3vw, 3rem); line-height: 1.08; }
 .guide-notes a { margin-top: 1rem; font-size: .83rem; }
-.guide-footer { padding: 1.75rem 0; font-size: .75rem; color: #536256; }
+.guide-footer { padding-top: 1.5rem; font-size: .75rem; color: #536256; }
 .guide-footer a { text-decoration: underline; }
 .college-guide a:focus-visible { outline: 3px solid #bd7e2b; outline-offset: 3px; }
 @media (max-width: 770px) {
-  .guide-cover { grid-template-columns: 1fr; }
-  .guide-intro { padding: 2rem 1.5rem; }
-  .guide-panorama { min-height: 0; height: clamp(12rem, 47vw, 18rem); }
-  .guide-cover h1 { font-size: clamp(2.8rem, 9vw, 4rem); }
-  .guide-stories { grid-template-columns: 1fr; gap: 1.8rem; }
-  .guide-image { height: auto; aspect-ratio: 2 / 1; }
-  .guide-notes { grid-template-columns: 1fr; }
-  .guide-panorama figcaption { padding: 2rem 1rem 1rem; }
-  .guide-nav { min-height: 4rem; gap: .6rem; }
-  .guide-edition { padding-left: .6rem; font-size: .76rem; }
-  .guide-site { font-size: .74rem; }
-}
-@media (max-width: 380px) {
-  .guide-edition { display: none; }
-  .guide-panorama figcaption span { width: 100%; padding-left: 1.5rem; }
+  .guide-intro { flex-wrap: wrap; }
+  .guide-stories, .guide-notes { grid-template-columns: 1fr; }
+  .guide-stories { gap: 1.6rem; }
+  .guide-image { aspect-ratio: 2 / 1; }
 }

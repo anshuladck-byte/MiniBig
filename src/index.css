@@ -3,16 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --color-black: #101311;
-  --color-navy: #172B3A;
-  --color-navy-hover: #12222E;
-  --color-forest: #347653;
-  --color-forest-hover: #2B6244;
-  --color-cream: #F5F0E4;
-  --color-white: #FFFFFF;
-  --color-sage: #DDE9D9;
-  --color-mist: #E2E9E8;
-  --color-sand: #EDE4D4;
+  --canvas: #F5F0E4;
+  --surface: #FFFFFF;
+  --surface-muted: #F0F2ED;
+  --primary: #347653;
+  --primary-hover: #24583E;
+  --primary-active: #19452F;
+  --selected: #E6F0E8;
+  --ink: #172B3A;
+  --text: #101311;
+  --muted: #526057;
+  --placeholder: #66716B;
+  --divider: #D8DED6;
+  --control-border: #858F85;
+  --error: #A12C30;
+  --error-surface: #FFF0EF;
+  --auth-shadow: 0 3px 12px rgba(23, 43, 58, .07);
+  --overlay-shadow: 0 12px 32px rgba(23, 43, 58, .14);
 }
 
 @font-face {
@@ -24,32 +31,364 @@
 
 @layer base {
   body {
-    background-color: #F5F0E4;
-    color: #101311;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: .9375rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Custom scrollbar matching the campus palette */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #F5F0E4;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #C6D8D7;
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #172B3A;
+  ::selection {
+    color: var(--primary-active);
+    background: var(--selected);
   }
 }
 
-/* Restrained focus ring */
-*:focus-visible {
-  outline: 2px solid #347653;
+@layer components {
+  .page-title {
+    color: var(--ink);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+  }
+
+  .section-title {
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  .card-title {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .metadata {
+    color: var(--muted);
+    font-size: .8125rem;
+    line-height: 1.45;
+  }
+
+  .listing-price {
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .page-header > div {
+    min-width: 0;
+  }
+
+  .page-header p {
+    max-width: 70ch;
+    color: var(--muted);
+  }
+
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    min-height: 46px;
+    max-width: 100%;
+    padding: 0 .875rem;
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    color: var(--muted);
+    background: var(--surface);
+  }
+
+  .search-field svg {
+    flex-shrink: 0;
+  }
+
+  .search-field input {
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    color: var(--text);
+  }
+
+  .campus-button {
+    display: inline-flex;
+    min-height: 44px;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: .625rem 1rem;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    transition: background-color 170ms ease-out, color 170ms ease-out, border-color 170ms ease-out;
+  }
+
+  .campus-button:disabled {
+    opacity: .55;
+  }
+
+  .campus-button[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--selected);
+    color: var(--primary-hover);
+    font-weight: 700;
+  }
+
+  .campus-button[aria-pressed="true"]:hover {
+    background: #D8E9DC;
+  }
+
+  .text-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 8px;
+    color: var(--primary-hover);
+    font-size: .875rem;
+    font-weight: 600;
+    text-underline-offset: .2em;
+  }
+
+  .text-action:hover,
+  .text-action:focus-visible {
+    text-decoration: underline;
+  }
+
+  .text-action:disabled {
+    color: var(--muted);
+    text-decoration: none;
+  }
+}
+
+:focus-visible,
+:is(input, select, textarea):focus-visible,
+.search-field:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+.search-field input:focus-visible {
+  outline: none;
+}
+
+:is(input, textarea)::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea):where(:not(.search-field input)) {
+  min-width: 0;
+  min-height: 46px;
+  max-width: 100%;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: .625rem .875rem;
+  background-color: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+}
+
+:is(input, textarea)[readonly],
+:is(input, select, textarea):disabled,
+fieldset:disabled :is(input, select, textarea) {
+  background-color: var(--surface-muted);
+  color: var(--muted);
+}
+
+input[type="file"] {
+  overflow-wrap: anywhere;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--primary);
+}
+
+[role="alert"] {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+.account-page {
+  display: grid;
+  min-height: 100dvh;
+  align-items: start;
+  justify-items: center;
+  padding: 1rem;
+}
+
+.account-panel {
+  display: grid;
+  width: 100%;
+  max-width: 32rem;
+}
+
+.account-form {
+  position: relative;
+  padding: 1.25rem;
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--auth-shadow);
+}
+
+.account-subtitle {
+  margin: .5rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.account-promo {
+  grid-row: 1;
+  padding: .5rem .25rem 1.25rem;
+  color: var(--ink);
+}
+
+.account-photo {
+  display: none;
+}
+
+.account-brand {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.account-tagline {
+  margin: .875rem 0 .25rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.account-intro {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.account-switch {
+  margin-top: .75rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.form-error {
+  padding: .75rem;
+  border-radius: 8px;
+  background: var(--error-surface);
+}
+
+@media (min-width: 640px) {
+  .account-page { padding: 1.5rem; }
+  .account-form { padding: 1.5rem; }
+}
+
+@media (min-width: 1024px) {
+  .account-page {
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .account-panel {
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    max-width: 64rem;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--auth-shadow);
+  }
+
+  .account-form {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    border: 0;
+    padding: clamp(2rem, 4vw, 3rem);
+    box-shadow: none;
+  }
+
+  .account-form > div {
+    max-width: 26.25rem;
+    margin-inline: auto;
+  }
+
+  .account-promo {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5rem;
+    min-height: 31rem;
+    padding: clamp(2rem, 4vw, 3rem);
+    overflow: hidden;
+    border-radius: 16px 0 0 16px;
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .account-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .account-promo::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(23, 43, 58, .72), rgba(23, 43, 58, .2) 33%, rgba(23, 43, 58, .88) 77%, rgba(23, 43, 58, .96));
+    content: '';
+  }
+
+  .account-tagline {
+    margin: 0 0 .75rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+  }
+
+  .account-intro {
+    color: var(--surface);
+    font-size: .9375rem;
+  }
+}
+
+@media (max-width: 639px) {
+  :is(input, select, textarea):not([type="checkbox"], [type="radio"]) { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

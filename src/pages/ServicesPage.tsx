@@ -77,11 +77,11 @@ function GeneralServices() {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl border border-[#EDE4D4] p-5 sm:p-6 shadow-subtle">
+      <div className="rounded-xl border border-campus-divider bg-white p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#101311] tracking-tight">
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <h1 className="page-title">
                 Peer Student Services Marketplace
               </h1>
               <Badge variant="green" size="sm">
@@ -112,28 +112,29 @@ function GeneralServices() {
         </div>
 
         {/* Search & Categories */}
-        <div className="mt-5 pt-4 border-t border-[#EDE4D4]/70 flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#347653] absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="mt-5 flex flex-wrap gap-3 border-t border-campus-divider pt-4">
+          <div className="search-field flex-1">
+            <Search className="h-4 w-4" aria-hidden="true" />
             <input
               type="text"
               placeholder="Search design, development and more"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-xs pl-9 pr-3 py-2.5 bg-white rounded-xl border border-[#EDE4D4] text-[#101311] placeholder:text-[#101311]/40 focus:outline-none focus:border-[#347653]"
+              aria-label="Search services"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
               <button
                 key={cat}
+                aria-pressed={selectedCategory === cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
-                  'px-3 py-1.5 text-xs font-semibold rounded-lg shrink-0 transition-colors',
+                  'campus-button border border-campus-divider bg-white',
                   selectedCategory === cat
-                    ? 'bg-[#172B3A] text-white shadow-xs'
-                    : 'bg-[#FAF8F2] hover:bg-[#EDE4D4] text-[#172B3A]/75 border border-[#EDE4D4]'
+                    ? 'text-campus-green-hover'
+                    : 'text-campus-navy hover:bg-campus-green-subtle'
                 )}
               >
                 {cat}
@@ -146,7 +147,7 @@ function GeneralServices() {
       {/* Services Grid */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <h3 className="text-base font-bold text-[#101311] flex items-center gap-2">
+          <h3 className="section-title flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-[#347653]" />
             <span>Available Peer Offerings ({filteredServices.length})</span>
           </h3>
@@ -157,12 +158,12 @@ function GeneralServices() {
             {services.length === 0 ? "No services posted yet." : "No services match your filters."}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredServices.map((srv) => (
               <div
                 key={srv.id}
                 onClick={() => setBookingService(srv)}
-                className="group bg-white rounded-xl border border-[#EDE4D4] p-5 shadow-subtle hover:shadow-card hover:border-[#347653]/40 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+                className="group flex min-w-0 cursor-pointer flex-col justify-between rounded-xl border border-campus-divider bg-white p-5 transition-colors duration-150 hover:border-campus-green"
               >
                 <div>
                   {/* Top Bar: Category badge & Price */}

@@ -22,21 +22,21 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#347653] focus-visible:ring-offset-2';
+  const baseStyles = 'campus-button disabled:pointer-events-none';
 
   const variantStyles: Record<ButtonVariant, string> = {
-    primary: 'bg-[#347653] hover:bg-[#2B6244] text-white shadow-sm hover:shadow',
-    secondary: 'bg-white hover:bg-[#FAF8F2] text-[#172B3A] border border-[#EDE4D4] shadow-xs hover:border-[#DFCDB5]',
-    navy: 'bg-[#172B3A] hover:bg-[#12222E] text-white shadow-sm',
-    ghost: 'text-[#172B3A] hover:bg-[#EDE4D4]/70 active:bg-[#EDE4D4]',
-    outline: 'border border-[#347653] text-[#347653] hover:bg-[#EAF3ED]',
-    subtle: 'bg-[#EAF3ED] text-[#235037] hover:bg-[#DDE9D9]',
+    primary: 'bg-campus-green text-white hover:bg-campus-green-hover active:bg-campus-green-dark',
+    secondary: 'border border-campus-divider bg-white text-campus-navy hover:border-campus-green hover:bg-campus-green-subtle',
+    navy: 'bg-campus-navy text-white hover:bg-campus-navy-hover',
+    ghost: 'text-campus-navy hover:bg-campus-green-subtle',
+    outline: 'border border-campus-green text-campus-green-dark hover:bg-campus-green-subtle',
+    subtle: 'bg-campus-green-subtle text-campus-green-dark hover:bg-campus-sage',
   };
 
   const sizeStyles: Record<ButtonSize, string> = {
-    sm: 'text-xs px-3 py-1.5 gap-1.5',
-    md: 'text-sm px-4 py-2 gap-2',
-    lg: 'text-base px-5 py-2.5 gap-2.5',
+    sm: 'gap-1.5 px-3',
+    md: 'gap-2',
+    lg: 'min-h-12 gap-2.5',
   };
 
   return (
@@ -46,7 +46,7 @@ export const Button: React.FC<ButtonProps> = ({
       {...props}
     >
       {icon && <span className="inline-flex shrink-0">{icon}</span>}
-      <span>{children}</span>
+      <span className="min-w-0">{children}</span>
       {iconRight && <span className="inline-flex shrink-0">{iconRight}</span>}
     </button>
   );

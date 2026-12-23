@@ -3,7 +3,7 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { cost, Kind, Session, tutoringApi, when } from '../../lib/tutoring';
 
-const field = 'mt-1 block w-full min-w-0 rounded-lg border border-campus-sand-border bg-white p-2.5 font-normal';
+const field = 'mt-2 block w-full min-w-0';
 
 interface Props {
   kind: Kind;

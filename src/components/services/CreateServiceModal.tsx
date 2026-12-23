@@ -73,7 +73,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
             placeholder="e.g., Logo Design, Figma Prototype Review"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
+            className="w-full"
           />
         </div>
 
@@ -83,7 +83,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as ServiceCategory)}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
+              className="w-full"
             >
               <option value="Design">Design</option>
               <option value="Development">Development</option>
@@ -102,12 +102,12 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
                 placeholder="₹350"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-1/2 p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
+                className="w-1/2"
               />
               <select
                 value={priceModel}
                 onChange={(e) => setPriceModel(e.target.value as any)}
-                className="w-1/2 p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
+                className="w-1/2"
               >
                 <option value="Per Hour">Per Hour</option>
                 <option value="Per Project">Per Project</option>
@@ -125,7 +125,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
             placeholder="Describe what you will teach, review, or deliver during your sessions..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors resize-none"
+            className="w-full resize-none"
           />
         </div>
 
@@ -138,7 +138,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
               placeholder="e.g., Weekday evenings, 48hr delivery"
               value={turnaround}
               onChange={(e) => setTurnaround(e.target.value)}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
+              className="w-full"
             />
           </div>
           <div>
@@ -148,7 +148,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({
               placeholder="e.g., React, TypeScript, Pair-Debugging"
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
-              className="w-full p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
+              className="w-full"
             />
           </div>
         </div>

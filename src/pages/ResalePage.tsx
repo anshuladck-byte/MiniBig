@@ -12,7 +12,6 @@ const icons = [Calculator, Headphones, BookOpen, PencilRuler, Bike, LampDesk, Tr
 const tabs = { browse: 'Browse', mine: 'My listings', requests: 'My requests' };
 const price = (item: Item) => '₹' + item.price.toLocaleString('en-IN');
 const pending = (item: Item) => item.requests.filter(request => request.decision === 'pending').length;
-const field = 'rounded-lg border border-campus-sand-border bg-white px-3 py-2 text-sm';
 
 function label(item: Item) {
   if (item.status !== 'available') return item.status === 'sold' ? 'Sold' : 'Withdrawn';
@@ -112,15 +111,15 @@ export function ResalePage() {
 
   return (
     <div className="space-y-5 text-campus-navy">
-      <header className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-campus-navy p-6 text-white sm:p-8">
+      <header className="page-header">
         <div>
-          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#ffdc97]">
+          <p className="metadata mb-1 flex items-center gap-2">
             <ShoppingBag size={17} aria-hidden="true" /> Student marketplace
           </p>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Second-hand market</h1>
-          <p className="mt-2 text-sm text-campus-mist">Buy and sell calculators, electronics, books and more on campus.</p>
+          <h1 className="page-title">Second-hand market</h1>
+          <p className="mt-2">Buy and sell calculators, electronics, books and more on campus.</p>
         </div>
-        <Button variant="secondary" icon={<Plus size={17} />} onClick={() => setPosting(true)}>Sell an item</Button>
+        <Button icon={<Plus size={17} />} onClick={() => setPosting(true)}>Sell an item</Button>
       </header>
       <nav aria-label="Second-hand market" className="flex flex-wrap items-center gap-1">
         {Object.entries(tabs).map(([id, name]) => (
@@ -132,24 +131,24 @@ export function ResalePage() {
           icon={<RefreshCw size={14} className={loading ? 'animate-spin' : ''} />}>Refresh</Button>
       </nav>
       {tab === 'browse' && (
-        <div className="grid grid-cols-4 gap-2 xl:grid-cols-8">
+        <div className="flex flex-wrap gap-2">
           {categories.map((name, i) => {
             const Icon = icons[i];
-            return <button key={name} className="flex flex-col items-center justify-center gap-2 rounded-xl border border-campus-sand bg-white px-1 py-3 text-xs font-semibold hover:border-campus-green aria-pressed:border-campus-green aria-pressed:bg-campus-green-subtle"
+            return <button key={name} className="campus-button gap-2 border border-campus-divider bg-white text-campus-navy hover:border-campus-green"
               aria-pressed={category === name} onClick={() => { setCategory(name === category ? '' : name); setLimit(12); }}>
-              <Icon size={21} className="text-campus-green" aria-hidden="true" />
+              <Icon size={16} className="shrink-0 text-campus-muted" aria-hidden="true" />
               <span className="break-words max-w-full">{name}</span>
             </button>;
           })}
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <label className={field + ' flex min-w-40 flex-1 items-center gap-2 focus-within:ring-2 focus-within:ring-campus-green'}>
+        <label className="search-field min-w-40 flex-1">
           <Search size={16} className="shrink-0" />
-          <input className="w-full min-w-0 outline-none" type="search" aria-label="Search items" placeholder="Search by item, model or pickup area"
+          <input type="search" aria-label="Search items" placeholder="Search by item, model or pickup area"
             value={search} onChange={event => { setSearch(event.target.value); setLimit(12); }} />
         </label>
-        <select className={field} aria-label="Sort listings" value={order} onChange={event => setOrder(event.target.value)}>
+        <select className="text-sm" aria-label="Sort listings" value={order} onChange={event => setOrder(event.target.value)}>
           <option value="new">Newest first</option><option value="low">Lowest price</option><option value="high">Highest price</option>
         </select>
       </div>
@@ -157,9 +156,9 @@ export function ResalePage() {
       {error && <p role="alert" className="text-red-800">{error}</p>}
       {loading && !items.length && <p role="status">Loading items…</p>}
       {!loading && !error && !filtered.length && (
-        <section className="rounded-2xl border border-campus-sand bg-white px-4 py-9 text-center">
+        <section className="rounded-xl border border-campus-divider bg-white px-4 py-9 text-center">
           <Package className="mx-auto mb-3 text-campus-green" size={30} aria-hidden="true" />
-          <h2 className="font-bold">{search || category ? 'No matching items' : tab === 'mine' ? 'No listings yet'
+          <h2 className="card-title">{search || category ? 'No matching items' : tab === 'mine' ? 'No listings yet'
             : tab === 'requests' ? 'No buyer requests sent' : 'No items for sale yet'}</h2>
           {search || category ? <Button variant="subtle" size="sm" className="mt-3" onClick={clearFilters}>Clear filters</Button>
             : <p className="mt-2 text-sm text-campus-navy/75">{tab === 'requests' ? 'Open a listing and request the seller’s number to see it here.'
@@ -169,15 +168,15 @@ export function ResalePage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.slice(0, limit).map(entry => (
           <button key={entry.id} onClick={() => { setSelected(entry.id); setNotice(''); }}
-            className="flex flex-col overflow-hidden rounded-2xl border border-campus-sand bg-white text-left shadow-subtle transition hover:border-campus-green/50 hover:shadow-card">
-            {entry.status === 'available' && <ListingPhoto listing={entry} load={resaleApi.photo} fit="contain" />}
+            className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-campus-divider bg-white text-left transition hover:border-campus-green/50">
+            {entry.status === 'available' && <ListingPhoto listing={entry} load={resaleApi.photo} />}
             <span className="block w-full min-w-0 space-y-2 p-4">
               <span className="flex flex-wrap items-center justify-between gap-2">
-                <strong className="text-lg">{price(entry)}</strong>
+                <strong className="listing-price">{price(entry)}</strong>
                 <span className="rounded-full bg-campus-green-subtle px-2.5 py-1 text-xs font-bold text-campus-green-dark">{label(entry)}</span>
               </span>
-              <span className="block truncate font-semibold">{entry.title}</span>
-              <span className="flex items-center gap-1 text-xs text-campus-navy/70"><MapPin size={14} /><span className="truncate">{entry.pickup}</span></span>
+              <span className="card-title block">{entry.title}</span>
+              <span className="metadata flex items-start gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden="true" /><span className="min-w-0 [overflow-wrap:anywhere]">{entry.pickup}</span></span>
             </span>
           </button>
         ))}
@@ -198,7 +197,7 @@ export function ResalePage() {
             <p className="mt-1 text-campus-navy/75">{item.seller_name} · Pickup at {item.pickup}</p>
           </div>
           <p className="whitespace-pre-wrap leading-relaxed">{item.details}</p>
-          {item.status !== 'available' ? <p className="font-bold">{label(item)} · Listing closed</p> : item.mine ? <>
+          {item.status !== 'available' ? <p className="card-title">{label(item)} · Listing closed</p> : item.mine ? <>
             <div className="space-y-3 border-y border-campus-sand py-4">
               <h3 className="font-bold">Contact requests</h3>
               {!item.requests.length && <p>No requests yet.</p>}

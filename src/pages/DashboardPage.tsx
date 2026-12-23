@@ -93,12 +93,12 @@ export function DashboardPage() {
     return () => { version.current++; window.clearInterval(timer); };
   }, [refresh, refreshDashboard]);
 
-  return <div className="space-y-6 text-campus-navy">
+  return <div className="space-y-8 text-campus-navy">
     <WelcomeBanner />
     <section>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-extrabold tracking-tight">Marketplace</h2>
-        <button className="flex items-center gap-2 p-2 text-xs font-bold text-campus-green-dark" disabled={busy} onClick={() => void refresh()}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="section-title">Marketplace</h2>
+        <button className="text-action gap-2 px-2" disabled={busy} onClick={() => void refresh()}>
           <RefreshCw size={14} className={busy ? 'animate-spin' : ''} />{busy ? 'Updating' : 'Refresh'}
         </button>
       </div>
@@ -106,12 +106,12 @@ export function DashboardPage() {
       <QuickActionsGrid counts={data?.counts ?? []}/>
     </section>
     {showActivity && !!data?.items.length && <section>
-      <h2 className="mb-3 text-lg font-extrabold tracking-tight">My activity</h2>
-      <div className="divide-y divide-campus-sand overflow-hidden rounded-2xl border border-campus-sand bg-white">
+      <h2 className="mb-3 section-title">My activity</h2>
+      <div className="divide-y divide-campus-divider rounded-xl border border-campus-divider bg-white">
         {data.items.slice(0, 6).map((item, i) =>
-          <Link key={i} to={item.to} className="flex items-center gap-3 px-5 py-4 text-sm hover:bg-campus-cream-subtle">
-            <span className="min-w-0 flex-1 truncate font-semibold">{item.title}</span>
-            <span className="max-w-[45%] text-xs text-campus-navy/75">{item.detail}</span>
+          <Link key={i} to={item.to} className="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-campus-green-subtle sm:px-5">
+            <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{item.title}</span>
+            <span className="metadata max-w-[45%] [overflow-wrap:anywhere]">{item.detail}</span>
             <ArrowRight size={16} className="text-campus-green"/>
           </Link>)}
       </div>

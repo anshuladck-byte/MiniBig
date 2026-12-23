@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -21,6 +21,8 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   footer,
 }) => {
+  const titleId = useId();
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -46,10 +48,10 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
       {/* Dimmed backdrop */}
       <div
-        className="fixed inset-0 bg-[#101311]/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-campus-black/60 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -57,21 +59,22 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Modal Dialog Card */}
       <div
         className={cn(
-          'relative w-full bg-white rounded-2xl border border-[#EDE4D4] shadow-dropdown z-10 overflow-hidden transform transition-all my-8 animate-in fade-in zoom-in-95 duration-150',
+          'relative z-10 flex max-h-full w-full min-w-0 flex-col rounded-2xl bg-white shadow-dropdown',
           widthClasses[maxWidth]
         )}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
       >
         {/* Header */}
-        <div className="flex items-start justify-between p-5 sm:p-6 border-b border-[#EDE4D4]/60 bg-[#FAF8F2]">
-          <div>
-            <h3 className="text-lg font-bold text-[#101311] tracking-tight">{title}</h3>
-            {subtitle && <p className="text-xs text-[#172B3A]/70 mt-1">{subtitle}</p>}
+        <div className="flex items-start justify-between gap-3 border-b border-campus-divider px-4 py-3 sm:px-6 sm:py-4">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            <h3 id={titleId} className="section-title">{title}</h3>
+            {subtitle && <p className="metadata mt-1">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#172B3A]/60 hover:text-[#101311] hover:bg-[#EDE4D4] transition-colors"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-campus-muted transition-colors hover:bg-campus-green-subtle hover:text-campus-navy"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -79,13 +82,13 @@ export const Modal: React.FC<ModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto text-[#101311]">
+        <div className="min-h-0 overflow-y-auto p-4 text-campus-black sm:p-6">
           {children}
         </div>
 
         {/* Optional Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 p-4 sm:p-5 border-t border-[#EDE4D4]/60 bg-[#FAF8F2]">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-campus-divider p-4 sm:p-5">
             {footer}
           </div>
         )}

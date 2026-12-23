@@ -109,13 +109,15 @@ export function TutoringBoard() {
 
   return (
     <section className="space-y-5 pb-8 text-campus-navy">
-      <header className="rounded-2xl bg-campus-navy p-6 text-white sm:p-8">
-        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#C7DFCD]">
-          <GraduationCap size={19} /> Student services
-        </p>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Peer tutoring</h1>
-        <p className="mt-2 text-sm text-campus-mist">Teach a topic or get one-to-one help, online or on campus. Choose a free or paid session.</p>
-        <div className="mt-5 flex flex-wrap gap-3">
+      <header className="page-header">
+        <div>
+          <p className="metadata mb-1 flex items-center gap-2">
+            <GraduationCap size={16} aria-hidden="true" /> Student services
+          </p>
+          <h1 className="page-title">Peer tutoring</h1>
+          <p className="mt-2">Teach a topic or get one-to-one help, online or on campus. Choose a free or paid session.</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
           <Button icon={<Plus size={16} />} disabled={busy} onClick={() => open('offer')}>Offer tutoring</Button>
           <Button variant="secondary" disabled={busy} onClick={() => open('request')}>Request a tutor</Button>
         </div>
@@ -129,12 +131,12 @@ export function TutoringBoard() {
             </Button>
           ))}
         </nav>
-        <div className="flex flex-wrap gap-2 text-sm">
-          <label className="flex flex-1 items-center gap-2 rounded-lg border border-campus-sand-border bg-white px-3 py-2 focus-within:ring-2 focus-within:ring-campus-green">
-            <Search size={16} /><input type="search" className="min-w-0 w-full outline-none" aria-label="Search tutoring"
+        <div className="flex min-w-0 flex-wrap gap-3 text-sm">
+          <label className="search-field w-56">
+            <Search size={16} /><input type="search" aria-label="Search tutoring"
               placeholder="Subject or name" value={query} onChange={e => setQuery(e.target.value)} />
           </label>
-          <select className="rounded-lg border border-campus-sand-border bg-white px-2 py-2" aria-label="Session location"
+          <select className="text-sm" aria-label="Session location"
             value={mode} onChange={e => setMode(e.target.value)}>
             <option value="">All locations</option><option>On campus</option><option>Online</option>
           </select>
@@ -145,9 +147,9 @@ export function TutoringBoard() {
       {error && !form && <p role="alert" className="text-sm text-red-800">{error}</p>}
       {loadError && <p role="alert">{loadError} <Button size="sm" onClick={() => void refresh()}>Retry</Button></p>}
       {!loading && !loadError && visible.length === 0 && (
-        <div className="rounded-2xl border border-campus-sand bg-white p-8 text-center">
+        <div className="rounded-xl border border-campus-divider bg-white p-8 text-center">
           <GraduationCap className="mx-auto mb-3 text-campus-green" size={30} />
-          <h2 className="font-bold">{query || mode ? 'No matching sessions' : tab === 'mine' ? 'No sessions yet'
+          <h2 className="card-title">{query || mode ? 'No matching sessions' : tab === 'mine' ? 'No sessions yet'
             : tab === 'offer' ? 'No tutors available yet' : 'No open requests yet'}</h2>
           {query || mode ? <Button className="mt-3" size="sm" variant="subtle" onClick={() => switchTab(tab)}>Clear filters</Button>
             : <p className="mt-2 text-sm text-campus-navy/75">{tab === 'mine' ? 'Your posts, replies and bookings will appear here.'
@@ -156,18 +158,18 @@ export function TutoringBoard() {
       )}
       <div className="grid items-start gap-4 xl:grid-cols-2">
         {visible.map(s => (
-          <article key={s.id} className="min-w-0 space-y-3 break-words rounded-2xl border border-campus-sand bg-white p-5 shadow-subtle">
+          <article key={s.id} className="min-w-0 space-y-3 break-words rounded-xl border border-campus-divider bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-campus-navy/70">{s.kind === 'offer' ? 'Tutor' : 'Tutor wanted'} · {s.mode}</span>
-              <strong className="text-campus-green-dark">{cost(s.price)}</strong>
+              <strong className="listing-price">{cost(s.price)}</strong>
             </div>
             <div>
-              <h2 className="text-lg font-bold">{s.subject}</h2>
-              <p className="mt-1 text-sm text-campus-navy/75">{s.mine ? 'Your post' : s.owner_name}</p>
+              <h2 className="card-title">{s.subject}</h2>
+              <p className="metadata mt-1">{s.mine ? 'Your post' : s.owner_name}</p>
             </div>
             <p className="flex items-center gap-2 text-sm font-medium"><CalendarDays size={16} className="shrink-0 text-campus-green" />
               {when(s.starts)} · {s.minutes} min</p>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed">{s.details}</p>
+            <p className="max-w-prose whitespace-pre-wrap [overflow-wrap:anywhere]">{s.details}</p>
             {s.note && <p className="rounded-xl bg-campus-cream-subtle p-3 text-sm"><strong>{s.mine ? s.partner_name : 'Your reply'}</strong> · {s.note}</p>}
             {s.contact && <a className="inline-flex items-center gap-2 text-sm font-semibold text-campus-green-dark underline" href={'tel:' + s.contact}>
               <Phone size={15} />{s.mine ? s.partner_name : s.owner_name} · {s.contact}</a>}

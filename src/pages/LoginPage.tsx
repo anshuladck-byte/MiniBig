@@ -49,15 +49,12 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const inputClass =
-    'w-full px-4 py-2.5 rounded-xl border border-[#D8D3C4] bg-white text-black outline-none focus:border-campus-green transition';
-
   return (
     <AccountLayout title="Welcome back" subtitle="Sign in with your university seat number.">
         <form onSubmit={handleSubmit}>
 
           {successMessage && (
-            <div className="mb-5 p-3 rounded-xl bg-[#EDF0E3] text-[#59633B] text-sm">
+            <div className="mb-5 rounded-lg bg-campus-green-subtle p-3 text-sm text-campus-green-dark">
               {successMessage}
             </div>
           )}
@@ -74,7 +71,7 @@ export const LoginPage: React.FC = () => {
               value={usn}
               onChange={(e) => setUsn(e.target.value)}
               placeholder="Enter your USN"
-              className={inputClass}
+              className="w-full"
             />
 
           </div>
@@ -91,13 +88,13 @@ export const LoginPage: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className={inputClass}
+              className="w-full"
             />
 
           </div>
 
           {error && (
-            <div role="alert" className="mb-5 p-3 rounded-xl bg-red-50 text-red-700 text-sm">
+            <div role="alert" className="form-error text-sm mb-5">
               {error}
             </div>
           )}
@@ -105,17 +102,17 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-campus-green text-white font-bold flex items-center justify-center gap-2 hover:bg-campus-green-hover transition disabled:opacity-50"
+            className="campus-button min-h-[48px] w-full gap-2 bg-campus-green text-white hover:bg-campus-green-hover active:bg-campus-green-dark"
           >
             {loading ? 'Signing in…' : 'Sign in'}
             {!loading && <ArrowRight size={18} />}
           </button>
 
-          <p className="text-center text-sm text-campus-navy/75 mt-6">
+          <p className="account-switch">
             New to Campus?{' '}
             <Link
               to="/register"
-              className="font-bold text-campus-green-dark hover:underline"
+              className="text-action"
             >
               Create an account
             </Link>

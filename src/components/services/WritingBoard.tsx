@@ -106,11 +106,13 @@ export function WritingBoard() {
   }
 
   return <section className="space-y-5 pb-10 text-[#172B3A]">
-    <header className="rounded-2xl bg-[#172B3A] p-6 text-white sm:p-8">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#C7DFCD]"><BookOpen size={18} /> Student services</div>
-      <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">Journal & assignment writing</h1>
-      <p className="mt-2 text-sm text-[#E2E9E8]">Set a per-page rate, agree on drawings and choose when to pay. Each post covers one job.</p>
-      <div className="mt-5 flex flex-wrap gap-3">
+    <header className="page-header">
+      <div>
+        <p className="metadata mb-1 flex items-center gap-2"><BookOpen size={16} aria-hidden="true" /> Student services</p>
+        <h1 className="page-title">Journal & assignment writing</h1>
+        <p className="mt-2">Set a per-page rate, agree on drawings and choose when to pay. Each post covers one job.</p>
+      </div>
+      <div className="flex flex-wrap gap-3">
         <Button icon={<PencilLine size={16} />} onClick={() => { setError(''); setForm({kind:'offer'}); }}>Offer a Service</Button>
         <Button variant="secondary" onClick={() => { setError(''); setForm({kind:'request'}); }}>Request a writer</Button>
       </div>
@@ -119,37 +121,37 @@ export function WritingBoard() {
       <div className="flex flex-wrap gap-1">{(Object.keys(tabs) as Tab[]).map(key =>
         <Button key={key} size="sm" aria-pressed={tab === key} variant={tab === key ? 'navy' : 'ghost'}
           onClick={() => { setTab(key); setNotice(''); setError(''); setQuery(''); void refresh(); }}>{tabs[key]}</Button>)}</div>
-      <label className="flex items-center gap-2 rounded-lg border border-[#EDE4D4] bg-white px-3 py-2">
-        <Search size={16}/><input aria-label="Search writing posts" className="w-44 text-sm" placeholder="Subject or student" value={query} onChange={e => setQuery(e.target.value)} />
+      <label className="search-field w-60">
+        <Search size={16}/><input aria-label="Search writing posts" placeholder="Subject or student" value={query} onChange={e => setQuery(e.target.value)} />
       </label>
     </div>
     {notice && <p role="status" className="text-sm text-[#235037]">{notice}</p>}
     {loadError && <p role="alert">{loadError} <button onClick={() => void refresh()} className="underline">Retry</button></p>}
     {!form && !pay && alert}
     {loading ? <p>Loading writing posts…</p> : !visible.length && !loadError && (
-      <div className="rounded-xl border border-dashed border-[#CEC8B9] bg-white px-6 py-12 text-center">
+      <div className="rounded-xl border border-dashed border-campus-divider bg-white px-6 py-12 text-center">
         <PencilLine className="mx-auto mb-3 text-[#347653]" />
-        <h2 className="font-bold">{query ? 'No matching posts' : tab === 'offer' ? 'No writers available yet' : tab === 'request' ? 'No open requests yet' : 'No posts or bookings yet'}</h2>
+        <h2 className="card-title">{query ? 'No matching posts' : tab === 'offer' ? 'No writers available yet' : tab === 'request' ? 'No open requests yet' : 'No posts or bookings yet'}</h2>
         <p className="mt-2 text-sm">{query ? 'Try another subject or name.' : 'Offer your writing skills or post the work you need above.'}</p>
       </div>
     )}
     <div className="grid gap-4 xl:grid-cols-2">{visible.map(j => {
       const capacity = j.kind === 'offer' && j.state === 'open';
       const due = j.deadline ? new Date(j.deadline * 1000).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}) : '';
-      return <article key={j.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[#EDE4D4] bg-white p-5 text-sm shadow-subtle">
-        <div className="flex flex-wrap justify-between gap-2 text-xs font-bold text-[#347653]">
+      return <article key={j.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-campus-divider bg-white p-5 text-sm">
+        <div className="flex flex-wrap justify-between gap-2 metadata">
           <span>{j.category} · {j.kind === 'offer' ? 'Writing offer' : 'Writing request'}</span>
           <span>{j.mine && 'Your post · '}{stages[j.state]}</span>
         </div>
-        <div><h2 className="break-words text-lg font-bold">{j.subject}</h2>
-          <p className="text-xs">{j.owner_name}{j.partner_name && ' · ' + j.partner_name}</p></div>
-        <p className="whitespace-pre-wrap break-words">{j.details}</p>
+        <div><h2 className="card-title">{j.subject}</h2>
+          <p className="metadata mt-1 [overflow-wrap:anywhere]">{j.owner_name}{j.partner_name && ' · ' + j.partner_name}</p></div>
+        <p className="max-w-prose whitespace-pre-wrap [overflow-wrap:anywhere]">{j.details}</p>
         {j.brief && <p className="break-words rounded-lg bg-[#FAF8F2] p-3"><b>{j.partner_name}</b> · {j.brief}</p>}
-        <p className="flex flex-wrap items-center gap-2 text-xs"><Clock size={14} />{due ? 'Due ' + due : j.hours + ' hours from acceptance'} · {(j.booked_drawings ?? j.drawings) ? capacity ? 'Can draw' : 'Includes drawings' : 'Text only'}</p>
+        <p className="metadata flex flex-wrap items-center gap-2"><Clock size={14} />{due ? 'Due ' + due : j.hours + ' hours from acceptance'} · {(j.booked_drawings ?? j.drawings) ? capacity ? 'Can draw' : 'Includes drawings' : 'Text only'}</p>
         <div className="mt-auto space-y-1 rounded-xl bg-[#EAF3ED] p-3 text-[#235037]">
           <div className="flex flex-wrap justify-between gap-2 font-bold">
             <span>{capacity && 'Up to '}{j.booked_pages ?? j.pages} pages × {formatPrice(j.rate)}</span>
-            <span>{formatPrice(j.total)} incl. 2% ({formatPrice(j.fee)})</span>
+            <span><strong className="listing-price">{formatPrice(j.total)}</strong> incl. 2% ({formatPrice(j.fee)})</span>
           </div>
           <p className="text-xs">{terms[j.terms]}</p>
           {j.terms === 'split' && <p className="text-xs">{formatPrice(j.advance)} upfront · {formatPrice(j.balance)} on completion</p>}

@@ -89,11 +89,10 @@ export function RidesPage() {
     && [r.origin, r.destination, r.driver_name, r.vehicle].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
 
   return <div className="space-y-5 pb-10 text-[#172B3A]">
-    <header className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-[#172B3A] p-6 text-white sm:p-8">
+    <header className="page-header">
       <div>
-        <Car className="mb-3 text-[#C7DFCD]" size={30} aria-hidden="true" />
-        <h1 className="text-2xl font-extrabold sm:text-3xl">Campus rides</h1>
-        <p className="mt-2 text-sm text-[#E2E9E8]">Find a lift or share the spare seats on your next trip.</p>
+        <h1 className="page-title">Campus rides</h1>
+        <p className="mt-2">Find a lift or share the spare seats on your next trip.</p>
       </div>
       <Button icon={<Plus size={16}/>} onClick={() => { setError(''); setPosting(true); }}>Offer a ride</Button>
     </header>
@@ -102,11 +101,11 @@ export function RidesPage() {
         <Button size="sm" aria-pressed={!mine} variant={!mine ? 'navy' : 'ghost'} onClick={() => { changeTab(false); void refresh(); }}>Find a ride</Button>
         <Button size="sm" aria-pressed={mine} variant={mine ? 'navy' : 'ghost'} onClick={() => { changeTab(true); void refresh(); }}>My rides</Button>
       </div>
-      <div className="flex flex-wrap gap-2 text-sm">
-        <label className="flex items-center gap-2 rounded-lg border border-[#EDE4D4] bg-white px-3 py-2">
-          <Search size={16} /><input className="w-44" aria-label="Search rides" placeholder="Route or driver" value={query} onChange={e => setQuery(e.target.value)} />
+      <div className="flex min-w-0 flex-wrap gap-3 text-sm">
+        <label className="search-field w-56">
+          <Search size={16} /><input aria-label="Search rides" placeholder="Route or driver" value={query} onChange={e => setQuery(e.target.value)} />
         </label>
-        <select aria-label="Filter vehicles" className="rounded-lg border border-[#EDE4D4] bg-white px-3 py-2" value={vehicle} onChange={e => setVehicle(e.target.value)}>
+        <select aria-label="Filter vehicles" className="text-sm" value={vehicle} onChange={e => setVehicle(e.target.value)}>
           <option value="">All vehicles</option><option>Bike</option><option value="Scooter">Scooter / Scooty</option><option>Car</option>
         </select>
       </div>
@@ -115,22 +114,22 @@ export function RidesPage() {
     {loadError && <p role="alert">{loadError} <button className="underline" onClick={() => void refresh()}>Retry</button></p>}
     {!posting && !active && (error || selected !== undefined) && <p role="alert" className="text-sm text-red-800">{error || 'That ride is no longer available.'}</p>}
     {loading ? <p>Loading rides…</p> : !visible.length && !loadError && (
-      <div className="rounded-2xl border border-dashed border-[#CEC8B9] bg-white px-6 py-12 text-center">
+      <div className="rounded-xl border border-dashed border-campus-divider bg-white px-6 py-12 text-center">
         <MapPin className="mx-auto mb-3 text-[#347653]" />
-        <h2 className="font-bold">{vehicle || query ? 'No matching rides' : mine ? 'No upcoming trips' : 'No rides available yet'}</h2>
+        <h2 className="card-title">{vehicle || query ? 'No matching rides' : mine ? 'No upcoming trips' : 'No rides available yet'}</h2>
         <p className="mt-1 text-sm">{vehicle || query ? 'Try another route or vehicle.' : mine ? 'Your offers and bookings will appear here.' : 'Heading out soon? Offer a ride to other students.'}</p>
       </div>
     )}
     <div className="grid gap-4 xl:grid-cols-2">
       {visible.map(r => {
         const Icon = r.vehicle === 'Car' ? Car : Bike;
-        return <article key={r.id} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#EDE4D4] bg-white p-5 text-sm shadow-subtle">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-semibold text-[#347653]"><Icon size={20} />{r.vehicle} · {r.mine ? 'Your offer' : r.driver_name}</div>
-            <span>{r.price_paise ? <><strong className="text-lg">{formatPrice(r.price_paise)}</strong> / seat</> : 'Free ride'}</span>
+        return <article key={r.id} className="flex min-w-0 flex-col gap-4 rounded-xl border border-campus-divider bg-white p-5 text-sm">
+          <h2 className="card-title">{r.origin} → {r.destination}</h2>
+          <div className="metadata flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2 [overflow-wrap:anywhere]"><Icon size={16} className="shrink-0" aria-hidden="true" /><span>{r.vehicle} · {r.mine ? 'Your offer' : r.driver_name}</span></div>
+            <span>{r.price_paise ? <><strong className="listing-price">{formatPrice(r.price_paise)}</strong> / seat</> : 'Free ride'}</span>
           </div>
-          <h2 className="break-words text-lg font-bold">{r.origin} → {r.destination}</h2>
-          <div className="flex flex-wrap gap-3 text-xs font-semibold">
+          <div className="metadata flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="flex items-center gap-2"><Clock size={15} />{departureLabel(r.departure)}</span>
             {r.cancelled ? <span className="text-red-800">Cancelled by driver</span> :
               <span className="flex items-center gap-2"><Users size={15}/>{r.available ? seatLabel(r.available) + ' left' : 'Fully booked'}</span>}
@@ -144,7 +143,7 @@ export function RidesPage() {
             <strong>{seatLabel(r.booked)} booked · {formatPrice(r.booked * r.price_paise)} total</strong>
             <p>Driver · <a className="underline" href={'tel:' + r.driver_phone}>{r.driver_phone}</a></p>
           </div>}
-          {!r.cancelled && <div className="mt-auto flex justify-end border-t border-[#EDE4D4] pt-3">
+          {!r.cancelled && <div className="mt-auto flex justify-end border-t border-campus-divider pt-3">
             {mine ? <Button size="sm" variant="secondary" disabled={busy} onClick={() => {
               if (window.confirm(r.mine ? 'Cancel this trip for all passengers?' : 'Release your seats on this ride?')) {
                 void run(() => ridesApi.cancel(r), r.mine ? 'Ride cancelled.' : 'Booking cancelled. Seats released.');

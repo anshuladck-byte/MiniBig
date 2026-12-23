@@ -28,9 +28,9 @@ export function ListingPhoto({ listing, load, fit = 'cover' }: Props) {
   }, [listing.id, load]);
 
   return url ? (
-    <img src={url} alt={`Photo of ${listing.title}`} className={'aspect-[16/10] w-full bg-campus-cream-subtle ' + (fit === 'cover' ? 'object-cover' : 'object-contain')} />
+    <img src={url} alt={`Photo of ${listing.title}`} className={'aspect-[4/3] w-full bg-campus-cream-subtle ' + (fit === 'cover' ? 'object-cover' : 'object-contain')} />
   ) : (
-    <span className="flex w-full aspect-[16/10] items-center justify-center gap-2 bg-[#EAF3ED] text-sm text-[#235037]">
+    <span className="flex w-full aspect-[4/3] items-center justify-center gap-2 bg-[var(--surface-muted)] text-sm text-campus-muted">
       <Camera aria-hidden="true" className="h-5 w-5" /> {failed ? 'Photo unavailable' : 'Loading photo…'}
     </span>
   );

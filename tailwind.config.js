@@ -17,10 +17,10 @@ export default {
           },
           green: {
             DEFAULT: "#347653",
-            hover: "#2B6244",
-            dark: "#1F4832",
+            hover: "#24583E",
+            dark: "#19452F",
             light: "#3E8D63",
-            subtle: "#EAF3ED",
+            subtle: "#E6F0E8",
           },
           cream: {
             DEFAULT: "#F5F0E4",
@@ -38,6 +38,8 @@ export default {
             text: "#28444A",
             border: "#C6D8D7",
           },
+          divider: "var(--divider)",
+          muted: "var(--muted)",
           sand: {
             DEFAULT: "#EDE4D4",
             text: "#524430",
@@ -53,7 +55,7 @@ export default {
         'subtle': '0 1px 3px 0 rgba(16, 19, 17, 0.04), 0 1px 2px -1px rgba(16, 19, 17, 0.04)',
         'card': '0 2px 6px -1px rgba(23, 43, 58, 0.05), 0 2px 4px -2px rgba(23, 43, 58, 0.05)',
         'card-hover': '0 8px 20px -3px rgba(23, 43, 58, 0.08), 0 4px 6px -4px rgba(23, 43, 58, 0.04)',
-        'dropdown': '0 10px 25px -5px rgba(16, 19, 17, 0.1), 0 8px 10px -6px rgba(16, 19, 17, 0.05)',
+        'dropdown': 'var(--overlay-shadow)',
       },
       borderRadius: {
         'card': '12px',

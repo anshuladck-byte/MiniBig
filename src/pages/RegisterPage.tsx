@@ -102,9 +102,6 @@ export const RegisterPage: React.FC = () => {
     }
   };
 
-  const inputClass =
-    'w-full px-4 py-2.5 rounded-xl border border-[#D8D3C4] bg-white text-black outline-none focus:border-campus-green transition';
-
   return (
     <AccountLayout title={verificationId ? 'Verify your email' : 'Create your account'} subtitle={verificationId ? 'Enter the code sent to your student email.' : 'Use your student email to join Campus.'}>
         <form onSubmit={handleSubmit}>
@@ -124,7 +121,7 @@ export const RegisterPage: React.FC = () => {
                 value={form.usn}
                 onChange={handleChange}
                 placeholder="Enter your USN"
-                className={inputClass}
+                className="w-full"
               />
             </div>
 
@@ -142,7 +139,7 @@ export const RegisterPage: React.FC = () => {
                 value={form.full_name}
                 onChange={handleChange}
                 placeholder="Enter your full name"
-                className={inputClass}
+                className="w-full"
               />
             </div>
 
@@ -160,7 +157,7 @@ export const RegisterPage: React.FC = () => {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="Enter your student email"
-                className={inputClass}
+                className="w-full"
               />
             </div>
 
@@ -178,9 +175,10 @@ export const RegisterPage: React.FC = () => {
                 maxLength={128}
                 value={form.password}
                 onChange={handleChange}
-                placeholder="Minimum 8 characters"
-                className={inputClass}
+                aria-describedby="register-password-help"
+                className="w-full"
               />
+              <p id="register-password-help" className="metadata mt-1.5">Minimum 8 characters</p>
             </div>
 
             {verificationId && (
@@ -188,7 +186,7 @@ export const RegisterPage: React.FC = () => {
                 <label htmlFor="register-code" className="block text-sm font-semibold mb-2">
                   Email Verification Code
                 </label>
-                <p id="register-code-help" role="status" className="mb-2 break-words text-sm text-campus-navy/75">
+                <p id="register-code-help" role="status" className="metadata mb-2 [overflow-wrap:anywhere]">
                   We sent a six-digit code to {form.email.trim().toLowerCase()}. It expires in 10 minutes.
                 </p>
                 <input
@@ -202,13 +200,13 @@ export const RegisterPage: React.FC = () => {
                   maxLength={6}
                   value={code}
                   onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ''))}
-                  className={inputClass}
+                  className="w-full"
                 />
                 <button
                   type="button"
                   disabled={resendSeconds > 0}
                   onClick={sendCode}
-                  className="mt-3 text-sm font-bold text-campus-green-dark hover:underline disabled:text-campus-navy/75 disabled:no-underline"
+                  className="text-action mt-1"
                 >
                   {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}
                 </button>
@@ -217,7 +215,7 @@ export const RegisterPage: React.FC = () => {
           </fieldset>
 
           {error && (
-            <div role="alert" className="mt-5 p-3 rounded-xl bg-red-50 text-red-700 text-sm">
+            <div role="alert" className="form-error text-sm mt-5">
               {error}
             </div>
           )}
@@ -225,17 +223,17 @@ export const RegisterPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-5 py-3 rounded-xl bg-campus-green text-white font-bold flex items-center justify-center gap-2 hover:bg-campus-green-hover transition disabled:opacity-50"
+            className="campus-button min-h-[48px] w-full gap-2 bg-campus-green text-white hover:bg-campus-green-hover active:bg-campus-green-dark mt-5"
           >
             {loading ? 'Please wait…' : verificationId ? 'Verify and create account' : 'Send verification code'}
             {!loading && <ArrowRight size={18} />}
           </button>
 
-          <p className="text-center text-sm text-campus-navy/75 mt-6">
+          <p className="account-switch">
             Already registered?{' '}
             <Link
               to="/login"
-              className="font-bold text-campus-green-dark hover:underline"
+              className="text-action"
             >
               Sign in
             </Link>

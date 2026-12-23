@@ -119,7 +119,7 @@ export const ServiceBookingModal: React.FC<ServiceBookingModalProps> = ({
                 value={datePreference}
                 onChange={(e) => setDatePreference(e.target.value)}
                 required
-                className="w-full text-xs p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors"
+                className="w-full"
               />
             </div>
 
@@ -133,7 +133,7 @@ export const ServiceBookingModal: React.FC<ServiceBookingModalProps> = ({
                 value={projectBrief}
                 onChange={(e) => setProjectBrief(e.target.value)}
                 required
-                className="w-full text-xs p-2.5 rounded-lg border border-[#EDE4D4] bg-[#FAF8F2] focus:bg-white focus:outline-none focus:border-[#347653] transition-colors resize-none"
+                className="w-full resize-none"
               />
             </div>
 

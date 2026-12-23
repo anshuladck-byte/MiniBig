@@ -7,8 +7,8 @@ import { profileFields, profileProgress } from '../lib/profile';
 import { explain } from '../lib/api';
 import { Button } from '../components/common/Button';
 
-const card = 'rounded-2xl border border-campus-sand bg-white shadow-subtle';
-const input = 'mt-1.5 block w-full rounded-xl border border-campus-sand bg-[#FAF8F2] p-2.5 text-sm font-normal focus:border-campus-green focus:bg-white focus:outline-none focus:ring-2 focus:ring-campus-green/20';
+const card = 'rounded-xl border border-campus-divider bg-white';
+const input = 'mt-2 block w-full min-w-0';
 
 function Progress({ student, details }: { student: Student; details?: ProfileDetails }) {
   const { done, total, percent, missing } = profileProgress(student, details);
@@ -82,7 +82,7 @@ function ProfileEditor({ student, onClose }: { student: Student; onClose: (saved
   }
 
   return <form onSubmit={save} className={card + ' mx-auto max-w-2xl p-5 text-campus-navy sm:p-7'}>
-    <h1 className="text-xl font-extrabold">{profileProgress(student).percent === 100 ? 'Edit profile' : 'Complete your profile'}</h1>
+    <h1 className="page-title">{profileProgress(student).percent === 100 ? 'Edit profile' : 'Complete your profile'}</h1>
     <p className="mb-5 mt-1 text-sm text-campus-navy/70">Save what you know now. You can finish the rest anytime.</p>
     <Progress student={student} details={draft}/>
     <fieldset disabled={busy} className="mt-5 min-w-0 space-y-4">
@@ -164,15 +164,14 @@ export function ProfilePage() {
     ['Member since', joined],
   ].filter(([, value]) => value);
 
-  return <div className="mx-auto max-w-4xl space-y-5 pb-8 text-campus-navy">
+  return <div className="mx-auto max-w-4xl space-y-6 pb-8 text-campus-navy">
     {saved && <p role="status" className="flex items-center gap-2 rounded-xl bg-[#EAF3ED] p-3 text-sm text-[#235037]">
       <CheckCircle2 size={16}/> Profile saved to your account.
     </p>}
-    <div className={card + ' overflow-hidden'}>
-      <div className="h-28 bg-campus-navy bg-[url('/campus.svg')] bg-[length:auto_100%] bg-right-bottom bg-no-repeat"/>
-      <div className="px-5 pb-5 sm:px-7 sm:pb-7">
-        <div className="-mt-10 mb-3 flex flex-wrap items-end justify-between gap-4">
-          <div aria-hidden="true" className="grid h-20 w-20 place-items-center rounded-2xl bg-[#EAF3ED] text-2xl font-bold text-[#235037] shadow-card ring-4 ring-white">
+    <div className={card}>
+      <div className="p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-campus-green-subtle text-2xl font-bold text-campus-green-dark">
             {name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}
           </div>
           <Button size="sm" variant={complete ? 'secondary' : 'primary'} icon={<Pencil size={14}/>}
@@ -180,28 +179,28 @@ export function ProfilePage() {
             {complete ? 'Edit profile' : 'Complete your profile'}
           </Button>
         </div>
-        <h1 className="break-words text-2xl font-extrabold tracking-tight">{name}</h1>
+        <h1 className="page-title">{name}</h1>
         {student.headline && <p className="mt-1 break-words text-sm font-medium text-campus-green">{student.headline}</p>}
-        {student.bio && <p className="mt-3 max-w-2xl whitespace-pre-wrap break-words text-sm leading-relaxed">{student.bio}</p>}
+        {student.bio && <p className="mt-3 max-w-prose whitespace-pre-wrap [overflow-wrap:anywhere]">{student.bio}</p>}
         <div className="mt-5"><Progress student={student}/></div>
       </div>
     </div>
 
     <div className="grid items-start gap-5 md:grid-cols-5">
       <section className={card + ' min-w-0 p-5 sm:p-6 md:col-span-3'}>
-        <h2 className="flex items-center gap-2 font-bold"><GraduationCap size={20} className="text-campus-green"/>Student details</h2>
+        <h2 className="section-title flex items-center gap-2"><GraduationCap size={20} className="text-campus-green"/>Student details</h2>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           {details.map(([label, value]) => <div key={label} className="min-w-0">
-            <dt className="text-xs text-campus-navy/70">{label}</dt>
+            <dt className="metadata">{label}</dt>
             <dd className="mt-1 break-words text-sm font-semibold [overflow-wrap:anywhere]">{value}</dd>
           </div>)}
         </dl>
       </section>
       <section className={card + ' min-w-0 p-5 sm:p-6 md:col-span-2'}>
-        <h2 className="flex items-center gap-2 font-bold"><Sparkles size={18} className="text-campus-green"/>Skills</h2>
+        <h2 className="section-title flex items-center gap-2"><Sparkles size={18} className="text-campus-green"/>Skills</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {student.skills.length === 0 && <p className="text-sm leading-relaxed text-campus-navy/70">Add a subject you can tutor or a skill you enjoy using.</p>}
-          {student.skills.map(s => <span key={s} className="max-w-full break-words rounded-lg bg-[#EAF3ED] px-2.5 py-1.5 text-xs font-semibold text-[#235037]">{s}</span>)}
+          {student.skills.map(s => <span key={s} className="max-w-full [overflow-wrap:anywhere] rounded-full bg-campus-green-subtle px-2.5 py-1.5 text-xs font-semibold text-[#235037]">{s}</span>)}
         </div>
         {student.looking_for && <div className="mt-5 border-t border-campus-sand pt-4">
           <h3 className="text-sm font-bold">Looking for</h3>

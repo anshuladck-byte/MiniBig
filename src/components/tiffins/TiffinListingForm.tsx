@@ -5,7 +5,7 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { formatPrice, tiffinError, tiffinsApi } from '../../lib/tiffins';
 
-export const tiffinInput = 'mt-1.5 block w-full rounded-lg border border-[#EDE4D4] bg-white px-3 py-2.5 text-sm text-[#172B3A] outline-none focus:border-[#347653] focus:ring-1 focus:ring-[#347653]';
+export const tiffinInput = 'mt-2 block w-full min-w-0';
 interface Props {
   onClose: () => void;
   onPublished: () => void;

@@ -122,20 +122,17 @@ export function TiffinsPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      <header className="flex flex-col justify-between gap-6 rounded-2xl bg-[#172B3A] px-6 py-7 text-white sm:flex-row sm:items-center sm:px-8">
+      <header className="page-header">
         <div>
-          <div aria-hidden="true" className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-[#DDE9D9]">
-            <Utensils className="h-5 w-5" />
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Home-cooked tiffins</h1>
-          <p className="mt-2 text-sm text-[#E2E9E8]">Find a meal from a fellow student or list a tiffin of your own.</p>
+          <h1 className="page-title">Home-cooked tiffins</h1>
+          <p className="mt-2">Find a meal from a fellow student or list a tiffin of your own.</p>
         </div>
         <Button type="button" size="lg" className="self-start sm:self-center" onClick={() => setPosting(true)} icon={<Plus className="h-5 w-5" />}>
           Post a tiffin
         </Button>
       </header>
 
-      <nav className="flex flex-wrap items-center gap-2 border-b border-[#EDE4D4] pb-3" aria-label="Tiffin marketplace views">
+      <nav className="flex flex-wrap items-center gap-2 border-b border-campus-divider pb-3" aria-label="Tiffin marketplace views">
         {tabs.map(({ id, label }) => (
           <Button key={id} type="button" size="sm" aria-pressed={tab === id} variant={tab === id ? 'navy' : 'ghost'} onClick={() => {
             setTab(id);
@@ -151,7 +148,7 @@ export function TiffinsPage() {
       {notice && <p role="status" className="rounded-lg bg-[#EAF3ED] px-4 py-3 text-sm text-[#235037]">{notice}</p>}
       {actionError && !action && !payment && <p role="alert" className="text-sm text-red-800">{actionError}</p>}
       {loadError && (
-        <div className="flex items-center gap-3 rounded-xl border border-[#EDE4D4] bg-white p-4">
+        <div className="flex items-center gap-3 rounded-xl border border-campus-divider bg-white p-4">
           <p role="alert" className="text-sm text-red-800">{loadError}</p>
           <Button type="button" size="sm" variant="secondary" onClick={() => void refresh()}>Retry</Button>
         </div>
@@ -162,9 +159,9 @@ export function TiffinsPage() {
         <section className="space-y-3" aria-label="Contact requests">
           {!loadError && !shownRequests.length && <EmptyState title="No contact requests yet" detail="Requests you send or receive will appear here." />}
           {shownRequests.map((interest) => (
-            <article key={interest.id} className="flex flex-col gap-3 rounded-xl border border-[#EDE4D4] bg-white p-4 shadow-subtle sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="font-bold text-[#172B3A]">{interest.title}</h2>
+            <article key={interest.id} className="flex flex-col gap-3 rounded-xl border border-campus-divider bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <h2 className="card-title">{interest.title}</h2>
                 <p className="mt-1 text-sm text-[#172B3A]/75">
                   {interest.incoming ? 'From' : 'To'} {interest.contact_name} · {formatPrice(interest.total_price_paise)} · <span className="capitalize">{interest.paid ? 'Paid' : interest.status}</span>
                 </p>
@@ -228,18 +225,18 @@ export function TiffinsPage() {
             {shownListings.map((listing) => {
               const interest = sentByListing.get(listing.id);
               return (
-                <article key={listing.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EDE4D4] bg-white shadow-subtle">
+                <article key={listing.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-campus-divider bg-white">
                   <ListingPhoto listing={listing} load={tiffinsApi.photo} />
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h2 className="break-words font-bold text-[#101311]">{listing.title}</h2>
-                      <p className="shrink-0 font-extrabold text-[#347653]">{formatPrice(listing.total_price_paise)} <span className="text-xs font-medium text-[#172B3A]/75">/ box</span></p>
+                      <h2 className="card-title min-w-0">{listing.title}</h2>
+                      <p className="listing-price">{formatPrice(listing.total_price_paise)} <span className="text-xs font-medium text-[#172B3A]/75">/ box</span></p>
                     </div>
-                    <p className="mt-1 text-xs text-[#172B3A]/70">Includes 5% commission</p>
-                    <p className="my-3 whitespace-pre-wrap break-words text-sm text-[#172B3A]/90">{listing.menu}</p>
-                    <p className="mt-auto flex gap-1.5 break-words text-sm text-[#172B3A]/75"><MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#347653]" />{listing.pickup}</p>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDE4D4] pt-4">
-                      <p className="text-sm font-semibold text-[#172B3A]">{listing.is_owner ? 'Your listing' : listing.seller_name}</p>
+                    <p className="mt-1 metadata">Includes 5% commission</p>
+                    <p className="my-3 max-w-prose whitespace-pre-wrap [overflow-wrap:anywhere]">{listing.menu}</p>
+                    <p className="metadata mt-auto flex gap-1.5 [overflow-wrap:anywhere]"><MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#347653]" />{listing.pickup}</p>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-campus-divider pt-4">
+                      <p className="text-sm font-semibold [overflow-wrap:anywhere]">{listing.is_owner ? 'Your listing' : listing.seller_name}</p>
                       {!!listing.is_owner && !!listing.active && !!listing.needs_upi && (
                         <Button size="sm" disabled={busy} onClick={() => {
                           const id = window.prompt('Enter your UPI ID without a phone number. Approved buyers will see it. You receive the total and remit the fee manually.')?.trim();
@@ -327,9 +324,9 @@ export function TiffinsPage() {
 
 function EmptyState({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="rounded-2xl border border-[#EDE4D4] bg-white px-6 py-10 text-center">
+    <div className="rounded-xl border border-campus-divider bg-white px-6 py-10 text-center">
       <Utensils aria-hidden="true" className="mx-auto mb-3 h-6 w-6 text-[#347653]" />
-      <h2 className="font-bold text-[#172B3A]">{title}</h2>
+      <h2 className="card-title">{title}</h2>
       <p className="mt-1 text-sm text-[#172B3A]/75">{detail}</p>
     </div>
   );

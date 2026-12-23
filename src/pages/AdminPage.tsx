@@ -47,13 +47,13 @@ function Overview({ totals, activity }: Dashboard) {
   ] as const;
   return (
     <section className="grid gap-4 md:grid-cols-2">
-      <div className="rounded-2xl bg-[#172B3A] p-5 sm:p-6 text-white flex flex-col justify-between gap-5">
+      <div className="flex min-w-0 flex-col justify-between gap-4 rounded-xl bg-campus-navy p-5 text-white">
         <div>
-          <div className="flex items-center justify-between gap-2 text-sm font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
             Outstanding commission
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs whitespace-nowrap">{due_count} due</span>
           </div>
-          <p className="mt-2 text-4xl font-bold tracking-tight break-words">{formatPrice(earned - collected)}</p>
+          <p className="mt-2 text-2xl font-bold [overflow-wrap:anywhere]">{formatPrice(earned - collected)}</p>
         </div>
         <div className="text-xs text-white/80">
           <div className="rounded-full bg-white/15 mb-3 h-1.5">
@@ -65,13 +65,13 @@ function Overview({ totals, activity }: Dashboard) {
           </div>
         </div>
       </div>
-      <div className="rounded-2xl bg-white border border-[#EDE4D4] p-5 sm:p-6">
-        <h2 className="font-semibold">Campus activity</h2>
+      <div className="min-w-0 rounded-xl border border-campus-divider bg-white p-5">
+        <h2 className="section-title">Campus activity</h2>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-4 mt-4">
           {stats.map(([Icon, label, number]) => (
             <div key={label} className="flex items-center gap-2 sm:gap-3">
               <Icon size={18} className="text-[#347653] shrink-0" />
-              <div><dt className="text-xs text-slate-600">{label}</dt><dd className="text-lg font-bold">{number}</dd></div>
+              <div><dt className="metadata">{label}</dt><dd className="text-lg font-bold">{number}</dd></div>
             </div>
           ))}
         </dl>
@@ -133,7 +133,7 @@ export function AdminPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-5 text-[#172B3A] tabular-nums">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin dashboard</h1>
+        <h1 className="page-title">Admin dashboard</h1>
         <div className="flex items-center gap-3">
           {data && <span className="text-xs text-slate-600">Updated {date(data.updated_at, false)}</span>}
           <Button size="sm" variant="secondary" disabled={busy} onClick={reload}
@@ -147,32 +147,32 @@ export function AdminPage() {
       {busy && !data && <p role="status">Loading dashboard…</p>}
       {data && <>
         <Overview {...data} />
-        <section className="bg-white rounded-2xl border border-[#EDE4D4] overflow-hidden" aria-busy={busy}>
+        <section className="bg-white rounded-xl border border-campus-divider" aria-busy={busy}>
           <div className="p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-bold text-lg">Commissions</h2>
+                <h2 className="section-title">Commissions</h2>
                 <p className="mt-1 text-xs text-slate-600">
                   All time · Tiffins (5%) {formatPrice(data.totals.tiffin_fees)} · Writing (2%) {formatPrice(data.totals.earned - data.totals.tiffin_fees)} · Rides exempt
                 </p>
               </div>
-              <div className="flex flex-wrap rounded-xl bg-[#F5F0E4] p-1 text-xs font-medium">
+              <div className="flex flex-wrap gap-1">
                 {['all', 'due', 'received'].map(status => (
                   <button key={status} aria-pressed={filters.status === status}
                     onClick={() => setFilters({ ...filters, status, page: 1 })}
-                    className="rounded-lg px-3 py-2 capitalize aria-pressed:bg-white aria-pressed:shadow-sm">
+                    className="campus-button capitalize">
                     {status} {status === 'all' ? data.totals.sales : status === 'due' ? data.totals.due_count : data.totals.sales - data.totals.due_count}
                   </button>
                 ))}
               </div>
             </div>
             <div className="flex flex-wrap gap-2 text-sm">
-              <label className="flex flex-1 min-w-40 items-center gap-2 border border-[#E2DCCE] rounded-lg px-3 focus-within:ring-2 focus-within:ring-[#347653]">
+              <label className="search-field min-w-40 flex-1">
                 <Search size={16} className="text-slate-500 shrink-0" />
                 <input type="search" aria-label="Search commissions" placeholder="Name, #ID, title or reference" maxLength={80}
-                  className="min-w-0 w-full py-2 outline-none" value={search} onChange={e => setSearch(e.target.value)} />
+                  value={search} onChange={e => setSearch(e.target.value)} />
               </label>
-              <select className="rounded-lg border border-[#E2DCCE] px-3 py-2" value={filters.service} aria-label="Service"
+              <select className="text-sm" value={filters.service} aria-label="Service"
                 onChange={e => setFilters({ ...filters, service: e.target.value, page: 1 })}>
                 <option value="all">All services</option><option value="tiffin">Tiffins</option><option value="writing">Writing</option>
               </select>
@@ -201,8 +201,8 @@ export function AdminPage() {
                 className="w-full flex items-center gap-3 border-t border-[#EDE4D4] px-4 sm:px-5 py-4 hover:bg-[#FAF8F2] text-left text-sm disabled:opacity-50">
                 <span className="hidden sm:block rounded-xl bg-[#EAF3ED] text-[#347653] p-2.5"><Icon size={18} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{entry.title}</span>
-                  <span className="block truncate text-xs mt-1 text-slate-600">{entry.reference} · {entry.provider} #{entry.provider_id}</span>
+                  <span className="block font-semibold [overflow-wrap:anywhere]">{entry.title}</span>
+                  <span className="metadata mt-1 block [overflow-wrap:anywhere]">{entry.reference} · {entry.provider} #{entry.provider_id}</span>
                 </span>
                 <span className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-6">
                   <strong>{formatPrice(entry.fee)}</strong>

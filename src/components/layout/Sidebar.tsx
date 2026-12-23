@@ -48,22 +48,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={cn(
-        'h-dvh sticky top-0 flex flex-col bg-[#172B3A] text-white transition-all duration-300 z-30 select-none border-r border-[#213D52]',
-        collapsed ? 'w-20' : 'w-64'
+        'sticky top-0 z-30 flex h-dvh max-w-full select-none flex-col border-r border-campus-divider bg-white text-campus-navy transition-[width] duration-150 ease-out',
+        collapsed ? 'w-20' : 'w-[232px]'
       )}
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-5 border-b border-[#213D52]">
-        <div className={collapsed ? 'hidden' : 'flex items-center gap-3 overflow-hidden'}>
-          <div className="w-9 h-9 rounded-lg bg-[#347653] flex items-center justify-center shrink-0 shadow-sm text-white">
+      <div className="flex min-h-16 shrink-0 items-center justify-between gap-1 border-b border-campus-divider px-3">
+        <div className={collapsed ? 'hidden' : 'flex min-w-0 items-center gap-2.5'}>
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-campus-green text-white">
             <GraduationCap className="w-5 h-5 text-white" />
           </div>
           {!collapsed && (
             <div className="flex flex-col">
-              <span className="font-bold text-lg tracking-tight text-white leading-none">
+              <span className="text-base font-bold leading-tight">
                 Campus
               </span>
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-[#DDE9D9]/70 mt-0.5">
+              <span className="metadata">
                 Student Network
               </span>
             </div>
@@ -73,7 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Desktop Collapse Toggle */}
         <button
           onClick={onToggleCollapse}
-          className="hidden lg:flex w-7 h-7 rounded-md items-center justify-center text-[#DDE9D9]/70 hover:text-white hover:bg-[#213D52] transition-colors"
+          className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg text-campus-muted transition-colors hover:bg-campus-green-subtle hover:text-campus-green-dark lg:flex"
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -81,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Main Navigation Links */}
-      <nav className="flex-1 py-4 px-3 space-y-1.5 overflow-y-auto">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -92,10 +92,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onCloseMobile}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all group relative',
+                  'group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm leading-5 transition-colors',
                   isActive
-                    ? 'bg-[#347653] text-white shadow-sm'
-                    : 'text-[#E2E9E8]/80 hover:bg-[#213D52]/80 hover:text-white'
+                    ? 'bg-campus-green-subtle font-bold text-campus-green-hover'
+                    : 'font-semibold text-campus-navy hover:bg-campus-green-subtle'
                 )
               }
             >
@@ -103,16 +103,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <>
                   <Icon
                     className={cn(
-                      'w-5 h-5 shrink-0 transition-colors',
-                      isActive ? 'text-white' : 'text-[#E2E9E8]/70 group-hover:text-white'
+                      'h-5 w-5 shrink-0 transition-colors',
+                      isActive ? 'text-campus-green-hover' : 'text-campus-muted group-hover:text-campus-green-hover'
                     )}
                   />
                   {!collapsed && (
-                    <span className="truncate flex-1 tracking-tight">{item.name}</span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.name}</span>
                   )}
                   {/* Tooltip on hover when collapsed */}
                   {collapsed && (
-                    <div className="fixed left-20 ml-2 px-2.5 py-1 bg-[#101311] text-white text-xs font-medium rounded shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap">
+                    <div className="fixed left-20 ml-2 px-2.5 py-1 bg-[#101311] text-white text-xs font-medium rounded-md pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity z-50 whitespace-nowrap">
                       {item.name}
                     </div>
                   )}
@@ -124,21 +124,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* User Mini Profile Section at Bottom */}
-      <div className="p-3 border-t border-[#213D52] bg-[#12222E]/60">
+      <div className="shrink-0 border-t border-campus-divider p-3">
         <NavLink
           to="/profile"
+          aria-label="My profile"
           onClick={onCloseMobile}
-          className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#213D52] transition-colors group"
+          className="flex min-h-11 items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-campus-green-subtle"
         >
-          <div aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full bg-[#213D52] flex items-center justify-center font-bold">
+          <div aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-campus-green-subtle font-bold text-campus-green-dark">
             {(student?.display_name || student?.full_name)?.charAt(0).toUpperCase()}
           </div>
           {!collapsed && (
-            <div className="overflow-hidden flex-1 text-left">
-              <p className="text-sm font-semibold text-white truncate leading-none">
+            <div className="min-w-0 flex-1 text-left [overflow-wrap:anywhere]">
+              <p className="text-sm font-semibold leading-tight">
                 {student?.display_name || student?.full_name || 'Student'}
               </p>
-              <p className="text-xs text-[#E2E9E8]/70 truncate mt-1">
+              <p className="metadata mt-1">
                 {prefs.hideUsn ? 'My profile' : student?.usn}
               </p>
             </div>

@@ -5,7 +5,7 @@ import { explain } from '../lib/api';
 import { maxPhotoSize, readPhoto } from '../lib/listingPhoto';
 import { categories, conditions, resaleApi } from '../lib/resale';
 
-const field = 'mt-1.5 w-full rounded-lg border border-campus-sand-border bg-white p-2.5 text-sm font-normal';
+const field = 'mt-2 block w-full min-w-0';
 
 interface Props {
   category: string;

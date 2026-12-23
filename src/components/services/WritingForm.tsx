@@ -4,7 +4,7 @@ import { formatPrice } from '../../lib/tiffins';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 
-const input = 'block w-full mt-1 rounded-lg border border-[#dcdace] bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-[#347653]';
+const input = 'mt-2 block w-full min-w-0';
 
 interface Props {
   kind: Kind;
